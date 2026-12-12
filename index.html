@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8" />
+    <title>DiaTracker</title>
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="DiaTracker" />
+    <meta name="theme-color" content="#0f766e" />
+    <style>
+      :root {
+        --bg: #f4f6f8;
+        --fg: #14202b;
+        --card: #fff;
+        --line: #d5dce3;
+        --g: #dcf5e4;
+        --y: #fff1c9;
+        --r: #fcd9d9;
+        --i: #e4edf5;
+        --ac: #0f766e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f151b;
+          --fg: #e8eef3;
+          --card: #18212a;
+          --line: #2c3945;
+          --g: #173a27;
+          --y: #483a12;
+          --r: #4a1d1d;
+          --i: #1f2d3a;
+          --ac: #2dd4bf;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+        padding: env(safe-area-inset-top) 0 0;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 14px;
+      }
+      header b {
+        font-size: 18px;
+      }
+      main {
+        padding: 0 12px 96px;
+        max-width: 560px;
+        margin: auto;
+      }
+      h3 {
+        margin: 18px 2px 8px;
+      }
+      .c {
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin: 8px 0;
+      }
+      .c small {
+        display: block;
+        opacity: 0.8;
+        margin-top: 2px;
+      }
+      .g {
+        background: var(--g);
+      }
+      .y {
+        background: var(--y);
+      }
+      .r {
+        background: var(--r);
+      }
+      .i {
+        background: var(--i);
+      }
+      .f {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        margin: 10px 0;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        margin: 8px 0 2px;
+        opacity: 0.85;
+      }
+      input,
+      select,
+      textarea,
+      button {
+        font: inherit;
+        width: 100%;
+        padding: 11px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--fg);
+      }
+      input[type="checkbox"] {
+        width: auto;
+      }
+      button {
+        background: var(--ac);
+        color: #fff;
+        border: 0;
+        font-weight: 600;
+        margin-top: 10px;
+      }
+      button.s {
+        background: var(--line);
+        color: var(--fg);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 90px 90px;
+        gap: 8px;
+        align-items: center;
+        margin: 6px 0;
+      }
+      nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        background: var(--card);
+        border-top: 1px solid var(--line);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      nav a {
+        flex: 1;
+        text-align: center;
+        padding: 7px 0;
+        font-size: 10px;
+        opacity: 0.6;
+      }
+      nav a span {
+        display: block;
+        font-size: 20px;
+      }
+      nav a.on {
+        opacity: 1;
+        color: var(--ac);
+        font-weight: 700;
+      }
+      #toast {
+        position: fixed;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #222;
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 20px;
+        z-index: 9;
+        display: none;
+      }
+      details {
+        margin: 12px 0;
+      }
+      summary {
+        cursor: pointer;
+        padding: 6px 0;
+      }
+      .h {
+        font-size: 14px;
+        padding: 5px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      #login {
+        max-width: 380px;
+        margin: 12vh auto;
+        padding: 0 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="toast"></div>
+    <div id="login" hidden>
+      <h2>🩸 DiaTracker</h2>
+      <label>Sähköposti</label
+      ><input id="em" type="email" autocomplete="username" /><label
+        >Salasana</label
+      ><input id="pw" type="password" autocomplete="current-password" /><button
+        onclick="signIn()"
+      >
+        Kirjaudu
+      </button>
+    </div>
+    <div id="app" hidden>
+      <header>
+        <b>🩸 DiaTracker</b
+        ><span
+          ><small id="who"></small>
+          <a
+            href="#"
+            onclick="
+              signOut();
+              return false;
+            "
+            >Ulos</a
+          ></span
+        >
+      </header>
+      <main id="view"></main>
+      <nav id="nav"></nav>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script>
+      /* ===== ASETUKSET: täytä omat arvosi ===== */
+      const SUPABASE_URL = "https://ypggmuhfzphumvtwxbxu.supabase.co"; // oma Supabase URL
+      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlwZ2dtdWhmenBodW12dHd4Ynh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjQ0MjksImV4cCI6MjExMjY0MDQyOX0.ZcKWQNnMgvCo7nyIdB5eIn7bV6FQDpX0RYG4lJyaXPs"; // anon/publishable. ÄLÄ KOSKAAN service_role!
+      /* ======================================== */
+      const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const SITES = [
+          "Vasen pakara",
+          "Oikea pakara",
+          "Vasen reisi",
+          "Oikea reisi",
+        ],
+        ARMS = ["Vasen olkavarsi", "Oikea olkavarsi"],
+        SLOTS = [
+          "Aamupala",
+          "Lounas",
+          "Välipala",
+          "Päivällinen",
+          "Iltapala",
+          "Yö",
+        ];
+      const TABS = [
+        ["home", "🏠", "Etusivu"],
+        ["pump", "💉", "Pumppu"],
+        ["sensor", "📡", "Sensori"],
+        ["ins", "🌡️", "Insuliini"],
+        ["stock", "📦", "Tarvikkeet"],
+        ["pen", "✏️", "Kynä"],
+        ["notes", "📝", "Muistio"],
+      ];
+      let S = {
+          tab: "home",
+          inv: [],
+          exp: [],
+          ev: [],
+          pr: [],
+          nt: [],
+          days: 28,
+        },
+        who = "";
+      const $ = (s) => document.querySelector(s),
+        esc = (s) =>
+          String(s ?? "").replace(
+            /[&<>"]/g,
+            (c) =>
+              ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+          );
+      const fmt = (d) =>
+        new Date(d).toLocaleString("fi-FI", {
+          day: "numeric",
+          month: "numeric",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      const dur = (ms) => {
+        const m = Math.floor(ms / 6e4),
+          d = Math.floor(m / 1440),
+          h = Math.floor((m % 1440) / 60);
+        return d ? `${d} vrk ${h} h` : `${h} h ${m % 60} min`;
+      };
+      const opt = (a) => a.map((x) => `<option>${x}</option>`).join(""),
+        last = (k) => S.ev.find((e) => e.kind == k),
+        num = (id) => +$("#" + id).value;
+      const nowL = () =>
+        new Date(Date.now() - new Date().getTimezoneOffset() * 6e4)
+          .toISOString()
+          .slice(0, 16);
+      const timeF = (id) => {
+        const n = nowL();
+        return `<label>Aika</label><input type="datetime-local" id="${id}" value="${n}" data-d="${n}">`;
+      };
+      const getT = (id) => {
+        const e = $("#" + id);
+        return e.value && e.value != e.dataset.d
+          ? new Date(e.value)
+          : new Date();
+      };
+      const toast = (m) => {
+        const t = $("#toast");
+        t.textContent = m;
+        t.style.display = "block";
+        setTimeout(() => (t.style.display = "none"), 2500);
+      };
+      const q = async (p) => {
+        const r = await p;
+        if (r.error) throw r.error;
+        return r;
+      };
+      const ev = (kind, t, f) =>
+        q(
+          sb
+            .from("events")
+            .insert({ kind, occurred_at: t.toISOString(), who, ...f }),
+        );
+      const adj = async (item, d) => {
+        const r = S.inv.find((i) => i.item == item);
+        r.qty = Math.max(0, r.qty + d);
+        await q(sb.from("inventory").update({ qty: r.qty }).eq("item", item));
+      };
+      const run = async (fn, msg) => {
+        try {
+          await fn();
+          await load();
+          toast(msg);
+        } catch (e) {
+          toast("Virhe: " + (e.message || e));
+        }
+      };
+      function card(t, start, hrs, warn = 12, x = "") {
+        if (!start)
+          return `<div class="c i"><b>${t}</b>: ei vielä kirjattu</div>`;
+        const l = new Date(start).getTime() + hrs * 36e5 - Date.now(),
+          h = l / 36e5,
+          c = h < 0 ? "r" : h < warn ? "y" : "g";
+        return `<div class="c ${c}"><b>${t}: ${h < 0 ? "MYÖHÄSSÄ " + dur(-l) : dur(l) + " jäljellä"}</b><small>Asetettu ${fmt(start)}${x ? "<br>" + x : ""}</small></div>`;
+      }
+      const cur = () => {
+        const m = {};
+        S.pr.forEach((r) => {
+          if (!m[r.slot]) m[r.slot] = r;
+        });
+        return m;
+      };
+      const V = {
+        home() {
+          const c = last("cannula"),
+            s = last("set"),
+            n = last("sensor"),
+            i = last("insulin_warm");
+          let o =
+            card(
+              "Kanyyli",
+              c?.occurred_at,
+              72,
+              12,
+              c?.site ? "Paikka: " + esc(c.site) : "",
+            ) +
+            card(
+              "Setti",
+              s?.occurred_at,
+              168,
+              12,
+              s && s.units != null ? `Säiliössä alussa: ${s.units} yks` : "",
+            ) +
+            (n?.status == "faulty"
+              ? '<div class="c r"><b>Sensori viallinen – aseta uusi</b></div>'
+              : card(
+                  "Sensori",
+                  n?.occurred_at,
+                  360,
+                  24,
+                  n?.serial ? "Sarjanro: " + esc(n.serial) : "",
+                )) +
+            card("Huoneenlämpöinen NovoRapid", i?.occurred_at, S.days * 24, 48);
+          const low = S.inv.filter((x) => x.qty <= x.warn_at);
+          o +=
+            "<h3>Tarvikkeet</h3>" +
+            (low.length
+              ? low
+                  .map(
+                    (x) =>
+                      `<div class="c y"><b>${x.label}</b>: ${x.qty} kpl (raja ${x.warn_at})</div>`,
+                  )
+                  .join("")
+              : '<div class="c g">Kaikkia riittää</div>');
+          o +=
+            "<h3>Hätälääkkeet</h3>" +
+            S.exp
+              .map((e) => {
+                if (!e.expires)
+                  return `<div class="c i"><b>${e.label}</b>: viimeistä käyttöpäivää ei kirjattu</div>`;
+                const d = Math.floor(
+                  (new Date(e.expires) - new Date().setHours(0, 0, 0, 0)) /
+                    864e5,
+                );
+                return `<div class="c ${d < 0 ? "r" : d < 30 ? "y" : "g"}"><b>${e.label}</b>: vanhenee ${new Date(e.expires).toLocaleDateString("fi-FI")} (${d} pv)</div>`;
+              })
+              .join("");
+          return o;
+        },
+        pump() {
+          const c = last("cannula"),
+            s = last("set");
+          const h = S.ev
+            .filter((e) => e.kind == "cannula" || e.kind == "set")
+            .slice(0, 20)
+            .map(
+              (e) =>
+                `<div class="h"><b>${e.kind == "set" ? "Setti" : "Kanyyli"}</b> ${fmt(e.occurred_at)} – ${esc(e.site || "-")}${e.units != null ? ", " + e.units + " yks" : ""} (${esc(e.who || "?")})</div>`,
+            )
+            .join("");
+          return (
+            card("Kanyyli", c?.occurred_at, 72) +
+            card("Setti", s?.occurred_at, 168) +
+            `<div class="f"><h3>Kanyylin vaihto</h3><label>Vaihtopaikka</label><select id="s1">${opt(SITES)}</select>${timeF("t1")}<button onclick="doCannula()">Kanyyli vaihdettu (−1 kanyyli)</button></div>
+ <div class="f"><h3>Koko setin vaihto</h3><label>Vaihtopaikka</label><select id="s2">${opt(SITES)}</select>
+ <label>Insuliinia säiliössä letkun täytön jälkeen (yks)</label><input id="u2" type="number" inputmode="decimal" value="80">${timeF("t2")}
+ <button onclick="doSet()">Setti vaihdettu (−1 kanyyli, −1 säiliö)</button></div><details><summary>Vaihtohistoria</summary>${h}</details>`
+          );
+        },
+        sensor() {
+          const n = last("sensor"),
+            f = n?.status == "faulty";
+          const h = S.ev
+            .filter((e) => e.kind == "sensor")
+            .slice(0, 20)
+            .map(
+              (e) =>
+                `<div class="h"><b>${fmt(e.occurred_at)}</b> – sarjanro: ${esc(e.serial || "-")}, ${esc(e.site || "-")}${e.status == "faulty" ? " ⚠️ VIALLINEN" : ""}<br>${esc(e.note || "")}</div>`,
+            )
+            .join("");
+          return (
+            (f
+              ? '<div class="c r"><b>Nykyinen sensori on merkitty vialliseksi</b></div>'
+              : card(
+                  "Sensori",
+                  n?.occurred_at,
+                  360,
+                  24,
+                  n?.serial ? "Sarjanro: " + esc(n.serial) : "",
+                )) +
+            `<div class="f"><h3>Uusi sensori</h3><label>Sarjanumero / eränumero (reklamaatiota varten)</label><input id="sn"><label>Asetuspaikka</label><select id="s3">${opt(ARMS)}</select>
+ <label>Huomio</label><input id="sm"><label><input type="checkbox" id="pt" checked> Käytettiin tarra (−1 tarra)</label>${timeF("t3")}<button onclick="doSensor()">Sensori asetettu (−1 sensori)</button></div>` +
+            (n && !f
+              ? `<details><summary>Merkitse nykyinen sensori viovaksi</summary><textarea id="fr" placeholder="Mikä meni vikaan?"></textarea><button class="s" onclick="doFault()">Merkitse viovaksi</button></details>`
+              : "") +
+            `<details><summary>Sensorihistoria</summary>${h}</details>`
+          );
+        },
+        ins() {
+          const i = last("insulin_warm"),
+            f = S.inv.find((x) => x.item == "insulin_fridge");
+          return (
+            card(
+              "Huoneenlämpöinen NovoRapid",
+              i?.occurred_at,
+              S.days * 24,
+              48,
+            ) +
+            `<div class="c i"><b>Ampulleja jääkaapissa: ${f?.qty ?? 0}</b></div>
+ <div class="f">${timeF("t4")}<button onclick="doWarm()">Otettu huoneenlämpöön (−1 ampulli)</button></div>
+ <details><summary>Asetukset</summary><label>Käyttöaika huoneenlämmössä (vrk)</label><input id="dy" type="number" value="${S.days}"><button class="s" onclick="saveDays()">Tallenna</button></details>`
+          );
+        },
+        stock() {
+          return (
+            `<div class="f"><div class="row"><b></b><small>Määrä</small><small>Raja</small></div>` +
+            S.inv
+              .map(
+                (i) =>
+                  `<div class="row"><span>${i.label}</span><input type="number" inputmode="numeric" id="q_${i.item}" value="${i.qty}"><input type="number" inputmode="numeric" id="w_${i.item}" value="${i.warn_at}"></div>`,
+              )
+              .join("") +
+            `<button onclick="saveStock()">Tallenna saldot</button></div><div class="f"><h3>Hätälääkkeet</h3>` +
+            S.exp
+              .map(
+                (e) =>
+                  `<label>${e.label} viimeinen käyttöpäivä</label><input type="date" id="e_${e.item}" value="${e.expires || ""}">`,
+              )
+              .join("") +
+            `<button onclick="saveExp()">Tallenna päiväykset</button></div>`
+          );
+        },
+        pen() {
+          const c = cur(),
+            t = Object.values(c)[0];
+          return (
+            `<p><small>Yksikköä per hh. Hoitotiimin kanssa sovitut arvot, sovellus ei laske annoksia.</small></p><div class="f">` +
+            SLOTS.map(
+              (s, i) =>
+                `<label>${s}</label><input type="number" step="0.05" inputmode="decimal" id="p${i}" value="${c[s]?.units_per_ch ?? 0}">`,
+            ).join("") +
+            `<button onclick="savePen()">Tallenna muutokset</button></div>` +
+            (t
+              ? `<small>Viimeksi muutettu ${fmt(S.pr[0].created_at)}</small>`
+              : "") +
+            `<details><summary>Muutoshistoria</summary>${S.pr
+              .slice(0, 40)
+              .map(
+                (r) =>
+                  `<div class="h">${fmt(r.created_at)} – <b>${esc(r.slot)}</b> ${r.units_per_ch} (${esc(r.changed_by || "?")})</div>`,
+              )
+              .join("")}</details>`
+          );
+        },
+        notes() {
+          return (
+            `<div class="f"><textarea id="nb" rows="3" placeholder="Uusi merkintä (esim. käyntiajat)"></textarea><button onclick="addNote()">Lisää</button></div>` +
+            S.nt
+              .map(
+                (n) =>
+                  `<div class="f">${esc(n.body).replace(/\n/g, "<br>")}<small style="display:block;opacity:.7">${esc(n.author || "?")} · ${fmt(n.created_at)}</small><button class="s" onclick="delNote(${n.id})">Poista</button></div>`,
+              )
+              .join("")
+          );
+        },
+      };
+      const render = () => {
+        $("#view").innerHTML = V[S.tab]();
+        $("#nav").innerHTML = TABS.map(
+          (t) =>
+            `<a href="#" class="${t[0] == S.tab ? "on" : ""}" onclick="go('${t[0]}');return false"><span>${t[1]}</span>${t[2]}</a>`,
+        ).join("");
+      };
+      const go = (t) => {
+        S.tab = t;
+        render();
+        scrollTo(0, 0);
+      };
+      async function load() {
+        const r = await Promise.all([
+          sb.from("inventory").select("*").order("sort"),
+          sb.from("expiries").select("*"),
+          sb.from("settings").select("*"),
+          sb
+            .from("events")
+            .select("*")
+            .order("occurred_at", { ascending: false })
+            .limit(200),
+          sb
+            .from("pen_ratios")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(300),
+          sb
+            .from("notes")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(50),
+        ]);
+        const e = r.find((x) => x.error);
+        if (e) return toast("Virhe: " + e.error.message);
+        [S.inv, S.exp, , S.ev, S.pr, S.nt] = r.map((x) => x.data);
+        S.days = +(r[2].data.find((x) => x.key == "insulin_days")?.value || 28);
+        render();
+      }
+      const doCannula = () =>
+        run(async () => {
+          await ev("cannula", getT("t1"), { site: $("#s1").value });
+          await adj("cannula", -1);
+        }, "Kanyyli kirjattu");
+      const doSet = () =>
+        run(async () => {
+          const t = getT("t2"),
+            site = $("#s2").value;
+          await ev("set", t, { site, units: num("u2") });
+          await ev("cannula", t, { site, note: "Osa setin vaihtoa" });
+          await adj("cannula", -1);
+          await adj("reservoir", -1);
+        }, "Setti kirjattu");
+      const doSensor = () =>
+        run(async () => {
+          await ev("sensor", getT("t3"), {
+            site: $("#s3").value,
+            serial: $("#sn").value || null,
+            note: $("#sm").value || null,
+          });
+          await adj("sensor", -1);
+          if ($("#pt").checked) await adj("patch", -1);
+        }, "Sensori kirjattu");
+      const doFault = () =>
+        run(async () => {
+          const n = last("sensor");
+          await q(
+            sb
+              .from("events")
+              .update({
+                status: "faulty",
+                note: ((n.note || "") + " VIKA: " + $("#fr").value).trim(),
+              })
+              .eq("id", n.id),
+          );
+        }, "Merkitty viovaksi");
+      const doWarm = () =>
+        run(async () => {
+          await ev("insulin_warm", getT("t4"), {});
+          await adj("insulin_fridge", -1);
+        }, "Kirjattu, ajastin käynnissä");
+      const saveDays = () =>
+        run(
+          () =>
+            q(
+              sb
+                .from("settings")
+                .upsert({ key: "insulin_days", value: String(num("dy")) }),
+            ),
+          "Tallennettu",
+        );
+      const saveStock = () =>
+        run(async () => {
+          for (const i of S.inv)
+            await q(
+              sb
+                .from("inventory")
+                .update({
+                  qty: num("q_" + i.item),
+                  warn_at: num("w_" + i.item),
+                })
+                .eq("item", i.item),
+            );
+        }, "Saldot tallennettu");
+      const saveExp = () =>
+        run(async () => {
+          for (const e of S.exp)
+            await q(
+              sb
+                .from("expiries")
+                .update({ expires: $("#e_" + e.item).value || null })
+                .eq("item", e.item),
+            );
+        }, "Tallennettu");
+      const savePen = () =>
+        run(async () => {
+          const c = cur(),
+            rows = SLOTS.map((s, i) => ({
+              slot: s,
+              units_per_ch: num("p" + i),
+              changed_by: who,
+            })).filter(
+              (r) => r.units_per_ch != +(c[r.slot]?.units_per_ch ?? 0),
+            );
+          if (rows.length) await q(sb.from("pen_ratios").insert(rows));
+        }, "Suhteet päivitetty");
+      const addNote = () => {
+        const b = $("#nb").value.trim();
+        if (b)
+          run(
+            () => q(sb.from("notes").insert({ body: b, author: who })),
+            "Lisätty",
+          );
+      };
+      const delNote = (id) =>
+        confirm("Poistetaanko merkintä?") &&
+        run(() => q(sb.from("notes").delete().eq("id", id)), "Poistettu");
+      async function signIn() {
+        const { error } = await sb.auth.signInWithPassword({
+          email: $("#em").value.trim(),
+          password: $("#pw").value,
+        });
+        if (error) toast("Kirjautuminen epäonnistui");
+        else start();
+      }
+      const signOut = async () => {
+        await sb.auth.signOut();
+        location.reload();
+      };
+      async function start() {
+        const { data } = await sb.auth.getSession();
+        if (!data.session) {
+          $("#login").hidden = false;
+          $("#app").hidden = true;
+          return;
+        }
+        who = data.session.user.email.split("@")[0];
+        $("#who").textContent = who;
+        $("#login").hidden = true;
+        $("#app").hidden = false;
+        load();
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && who) load();
+      });
+      setInterval(() => {
+        if (who && S.tab == "home") load();
+      }, 6e4);
+      if ("serviceWorker" in navigator)
+        navigator.serviceWorker.register("sw.js");
+      start();
+    </script>
+  </body>
+</html>
