@@ -339,13 +339,20 @@
       <main id="view"></main>
       <nav id="nav"></nav>
     </div>
+    <script src="config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
     <script>
-      /* ===== ASETUKSET: täytä omat arvosi ===== */
-      const SUPABASE_URL = "https://XXXX.supabase.co";
-      const SUPABASE_ANON_KEY = "ANON_AVAIN_TÄHÄN"; // anon/publishable. ÄLÄ KOSKAAN service_role!
-      /* ======================================== */
-      const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const CFG_ERR =
+        typeof SUPABASE_URL === "undefined"
+          ? "Tiedostoa config.js ei löydy (se pitää olla index.html:n vieressä)."
+          : typeof supabase === "undefined"
+            ? "Supabase-kirjastoa ei saatu ladattua. Tarkista verkkoyhteys."
+            : /XXXX|TÄHÄN/.test(SUPABASE_URL + SUPABASE_ANON_KEY)
+              ? "Täytä Supabase-osoite ja anon-avain tiedostoon config.js."
+              : "";
+      const sb = CFG_ERR
+        ? null
+        : supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       const SITES = [
           "Vasen pakara",
           "Oikea pakara",
@@ -424,7 +431,7 @@
         const t = $("#toast");
         t.textContent = m;
         t.style.display = "block";
-        setTimeout(() => (t.style.display = "none"), 2500);
+        setTimeout(() => (t.style.display = "none"), 4000);
       };
       const q = async (p) => {
         const r = await p;
@@ -504,22 +511,21 @@
         `<div class="seg">${a.map((v, i) => `<label><input type="radio" name="${n}" value="${v}" ${i ? "" : "checked"}><span>${v} pv</span></label>`).join("")}</div>`;
       const V = {
         home() {
-          const c = last("cannula"),
-            s = last("set"),
+          const s = last("set"),
             n = last("sensor"),
             i = last("insulin_warm");
           let o =
             '<h2 class="s">Ajastimet</h2>' +
             setCard(
               s,
-              s && s.units != null ? `Säiliössä alussa: ${s.units} yks` : "",
-            ) +
-            card(
-              "Kanyyli",
-              c?.occurred_at,
-              72,
-              12,
-              c?.site ? "Paikka: " + esc(c.site) : "",
+              s
+                ? [
+                    s.site ? "Paikka: " + esc(s.site) : "",
+                    s.units != null ? `Säiliössä alussa: ${s.units} yks` : "",
+                  ]
+                    .filter(Boolean)
+                    .join("<br>")
+                : "",
             ) +
             (n?.status == "faulty"
               ? '<div class="c r"><div class="t">Sensori</div><div class="big">Viallinen – aseta uusi</div></div>'
@@ -558,23 +564,20 @@
           return o;
         },
         pump() {
-          const c = last("cannula"),
-            s = last("set");
+          const s = last("set");
           const h = S.ev
-            .filter((e) => e.kind == "cannula" || e.kind == "set")
+            .filter((e) => e.kind == "set")
             .slice(0, 20)
             .map(
               (e) =>
-                `<div class="h"><span><b>${e.kind == "set" ? "Setti " + sv(e) + " pv" : "Kanyyli"}</b> ${fmt(e.occurred_at)}<br>${esc(e.site || "-")}${e.units != null ? ", " + e.units + " yks" : ""} (${esc(e.who || "?")})</span></div>`,
+                `<div class="h"><span><b>Setti ${sv(e)} pv</b> ${fmt(e.occurred_at)}<br>${esc(e.site || "-")}${e.units != null ? ", " + e.units + " yks" : ""} (${esc(e.who || "?")})</span></div>`,
             )
             .join("");
           return (
             setCard(s) +
-            card("Kanyyli", c?.occurred_at, 72) +
             `<div class="f"><h3>💉 Setin vaihto</h3><label>Setin tyyppi</label>${seg("sv", [7, 3])}<label>Vaihtopaikka</label><select id="s2">${opt(SITES)}</select>
  <label>Insuliinia säiliössä letkun täytön jälkeen (yks)</label><input id="u2" type="number" inputmode="decimal" value="80">${timeF("t2")}
  <button onclick="doSet()">Vaihda setti</button></div>
- <div class="f"><h3>Pelkän kanyylin vaihto</h3><label>Vaihtopaikka</label><select id="s1">${opt(SITES)}</select>${timeF("t1")}<button class="b2" onclick="doCannula()">Vaihda vain kanyyli</button></div>
  <details><summary>Vaihtohistoria</summary>${h}</details>`
           );
         },
@@ -769,23 +772,9 @@
           () =>
             run(async () => {
               await ev("set", t, { site, units: u, variant: v });
-              await ev("cannula", t, { site, note: "Osa setin vaihtoa" });
               await adj("set" + v, -1);
               await adj("reservoir" + v, -1);
             }, "Setti kirjattu"),
-        );
-      };
-      const doCannula = () => {
-        const t = getT("t1"),
-          site = $("#s1").value;
-        ask(
-          "Vaihdetaanko vain kanyyli?",
-          `Paikka: ${site}<br>Aika: ${fmt(t)}<br><small>Saldo: −1 kanyyli</small>`,
-          () =>
-            run(async () => {
-              await ev("cannula", t, { site });
-              await adj("cannula", -1);
-            }, "Kanyyli kirjattu"),
         );
       };
       const doSensor = () => {
@@ -920,18 +909,27 @@
           "Poista",
         );
       async function signIn() {
-        const { error } = await sb.auth.signInWithPassword({
-          email: $("#em").value.trim(),
-          password: $("#pw").value,
-        });
-        if (error) toast("Kirjautuminen epäonnistui");
-        else start();
+        try {
+          const { error } = await sb.auth.signInWithPassword({
+            email: $("#em").value.trim(),
+            password: $("#pw").value,
+          });
+          if (error) toast("Kirjautuminen epäonnistui: " + error.message);
+          else start();
+        } catch (e) {
+          toast("Virhe: " + e.message);
+        }
       }
       const signOut = async () => {
         await sb.auth.signOut();
         location.reload();
       };
       async function start() {
+        if (CFG_ERR) {
+          $("#login").hidden = false;
+          $("#login").innerHTML = "<h2>Asetusvirhe</h2><p>" + CFG_ERR + "</p>";
+          return;
+        }
         const { data } = await sb.auth.getSession();
         if (!data.session) {
           $("#login").hidden = false;

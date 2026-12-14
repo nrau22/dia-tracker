@@ -1,0 +1,3 @@
+// Täytä nämä kerran. Tämä tiedosto pysyy ennallaan, kun index.html päivitetään.
+const SUPABASE_URL = "https://ypggmuhfzphumvtwxbxu.supabase.co"; // Supabase URL
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlwZ2dtdWhmenBodW12dHd4Ynh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjQ0MjksImV4cCI6MjExMjY0MDQyOX0.ZcKWQNnMgvCo7nyIdB5eIn7bV6FQDpX0RYG4lJyaXPs"; // anon / publishable -avain. ÄLÄ KOSKAAN service_role!
