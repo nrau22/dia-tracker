@@ -630,9 +630,6 @@
         stock() {
           const g = S.inv.find((x) => x.item == "glucose_strip");
           return (
-            (g
-              ? `<div class="f"><h3>🩸 Glukoosiliuskat</h3><div class="big">${g.qty} pakettia</div><button class="b2" onclick="packDone()">Paketti loppui (−1 paketti)</button></div>`
-              : "") +
             `<div class="f"><h3>Saldot</h3><div class="row"><b></b><small>Määrä</small><small>Raja</small></div>` +
             S.inv
               .map(
@@ -640,7 +637,11 @@
                   `<div class="row"><span>${i.label}</span><input type="number" inputmode="numeric" id="q_${i.item}" value="${i.qty}"><input type="number" inputmode="numeric" id="w_${i.item}" value="${i.warn_at}"></div>`,
               )
               .join("") +
-            `<button onclick="saveStock()">Tallenna saldot</button></div><div class="f"><h3>Hätälääkkeet</h3>` +
+            `<button onclick="saveStock()">Tallenna saldot</button></div>` +
+            (g
+              ? `<div class="f"><h3>🩸 Glukoosiliuskat</h3><div class="big">${g.qty} pakettia</div><button class="b2" onclick="packDone()">Paketti loppui (−1 paketti)</button></div>`
+              : "") +
+            `<div class="f"><h3>Hätälääkkeet</h3>` +
             S.exp
               .map(
                 (e) =>
