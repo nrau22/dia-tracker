@@ -1,0 +1,24 @@
+name: Ilmoitukset
+on:
+  schedule:
+    - cron: "7 * * * *"      # kerran tunnissa
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Lähetä vain testiviesti"
+        type: boolean
+        default: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tarkista ja ilmoita
+        run: python3 notify/check.py ${{ inputs.test && 'test' || '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          APP_URL: ${{ secrets.APP_URL }}
+          QUIET_START: ${{ vars.QUIET_START }}
+          QUIET_END: ${{ vars.QUIET_END }}
