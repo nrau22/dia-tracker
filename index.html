@@ -359,7 +359,7 @@
               )
               .join("");
           return `<div class="card">${setRow(s)}</div><h2 class="sec">Setin vaihto</h2><div class="card pad">
- ${fl("Setin tyyppi", pick("sv", [7, 3], 7, " pv"))}${fl("Vaihtopaikka", pick("s2", SITES, nxt(SITES, s?.site)))}${fl("Insuliinia säiliössä letkun täytön jälkeen", stepper("u2", 80, 5, "yks"))}${timeBox("t2")}
+ ${fl("Setin tyyppi", pick("sv", [3, 7], 3, " pv"))}${fl("Vaihtopaikka", pick("s2", SITES, nxt(SITES, s?.site)))}${fl("Insuliinia säiliössä letkun täytön jälkeen", stepper("u2", 40, 5, "yks"))}${timeBox("t2")}
  <button class="btn" onclick="doSet()">Vaihda setti</button></div><details class="card"><summary>Vaihtohistoria</summary>${h || '<div class="hl mu">Ei vielä kirjauksia</div>'}</details>`;
         },
         sensor() {
@@ -370,7 +370,7 @@
               .slice(0, 20)
               .map(
                 (e) =>
-                  `<div class="hl">${img(e)}<div><b>${fmt(e.occurred_at)}</b>${e.status == "faulty" ? ' <span class="chip er">Viallinen</span>' : ""}<div class="mu">Sarjanro ${esc(e.serial || "-")} · ${esc(e.site || "-")}${e.note ? " · " + esc(e.note) : ""}</div></div></div>`,
+                  `<div class="hl">${img(e)}<div><b>${fmt(e.occurred_at)}</b>${e.status == "faulty" ? ' <span class="chip er">Viallinen</span>' : ""}<div class="mu">${[!e.photo_path && e.serial ? "Sarjanro " + esc(e.serial) : "", esc(e.site || "-"), esc(e.note || "")].filter(Boolean).join(" · ")}</div></div></div>`,
               )
               .join("");
           return `<div class="card">${f ? `<div class="row"><div class="rg er"><b>!</b></div><div class="grow"><div class="tt">Sensori<span class="chip er">Viallinen</span></div></div></div>` : tRow("Sensori", n?.occurred_at, 360, 24, n?.serial ? "Sarjanro " + esc(n.serial) : "")}</div>
@@ -378,7 +378,7 @@
  <div class="fl"><label class="lb" for="sn">Sarjanumero (voi kirjoittaa käsin)</label><input type="text" id="sn" autocomplete="off"></div>${fl("Asetuspaikka", pick("s3", ARMS, nxt(ARMS, n?.site)))}
  <div class="fl"><label class="lb" for="sm">Huomio</label><input type="text" id="sm"></div>${timeBox("t3")}
  <button class="btn" onclick="doSensor()">Sensori asetettu</button></div>
- ${n && !f ? `<details class="card"><summary>Merkitse sensori viovaksi</summary><div class="pad"><textarea id="fr" rows="3" placeholder="Mikä meni vikaan?" aria-label="Vian kuvaus"></textarea><button class="btn dng" onclick="doFault()">Merkitse viovaksi</button></div></details>` : ""}
+ ${n && !f ? `<details class="card"><summary>Merkitse sensori vialliseksi</summary><div class="pad"><textarea id="fr" rows="3" placeholder="Mikä meni vikaan?" aria-label="Vian kuvaus"></textarea><button class="btn dng" onclick="doFault()">Merkitse vialliseksi</button></div></details>` : ""}
  <details class="card"><summary>Sensorihistoria</summary>${h || '<div class="hl mu">Ei vielä kirjauksia</div>'}</details>`;
         },
         ins() {
@@ -420,11 +420,32 @@
             S.nt
               .map(
                 (n) =>
-                  `<div class="card pad">${esc(n.body).replace(/\n/g, "<br>")}<div class="mu" style="margin-top:8px">${esc(n.author || "?")} · ${fmt(n.created_at)}</div>${n.remind_at ? `<div style="margin-top:8px"><span class="chip ${n.reminded ? "ok" : "wn"}" style="margin:0">${n.reminded ? "Muistutus lähetetty" : "Muistutus"} ${fmt(n.remind_at)}</span></div>` : ""}<button class="btn ghost" style="margin:6px 0 0;min-height:40px" onclick="delNote(${n.id})">Poista</button></div>`,
+                  `<div class="card pad">${esc(n.body).replace(/\n/g, "<br>")}<div class="mu" style="margin-top:8px">${esc(n.author || "?")} · ${fmt(n.created_at)}</div>${n.remind_at ? `<div style="margin-top:8px"><span class="chip ${n.reminded ? "ok" : "wn"}" style="margin:0">${n.reminded ? "Muistutus lähetetty" : "Muistutus"} ${fmt(n.remind_at)}</span></div>` : ""}${remCtl(n)}<button class="btn ghost" style="margin:6px 0 0;min-height:40px" onclick="delNote(${n.id})">Poista</button></div>`,
               )
               .join("")
           );
         },
+      };
+      const remCtl = (n) =>
+        n.remind_at && new Date(n.remind_at) > Date.now()
+          ? ""
+          : `<details class="tm" style="margin-top:10px"><summary>${n.remind_at ? "Lisää uusi muistutus" : "Lisää muistutus"}</summary><input type="datetime-local" id="rn${n.id}" aria-label="Muistutuksen ajankohta"><button class="btn sec" style="margin-top:8px" onclick="remindAgain(${n.id})">Ajasta muistutus</button></details>`;
+      const remindAgain = (id) => {
+        const v = $("#rn" + id).value;
+        if (!v) return toast("Valitse ensin ajankohta", 1);
+        run(
+          () =>
+            q(
+              sb
+                .from("notes")
+                .update({
+                  remind_at: new Date(v).toISOString(),
+                  reminded: false,
+                })
+                .eq("id", id),
+            ),
+          "Muistutus ajastettu",
+        );
       };
       const cur = () => {
         const m = {};
@@ -586,7 +607,7 @@
       const doFault = () => {
         const r = $("#fr").value.trim();
         ask(
-          "Merkitäänkö sensori viovaksi?",
+          "Merkitäänkö sensori vialliseksi?",
           [["Syy", esc(r) || "Ei kirjattu"]],
           () =>
             run(async () => {
@@ -600,8 +621,8 @@
                   })
                   .eq("id", n.id),
               );
-            }, "Merkitty viovaksi"),
-          "Merkitse viovaksi",
+            }, "Merkitty vialliseksi"),
+          "Merkitse vialliseksi",
           1,
         );
       };
