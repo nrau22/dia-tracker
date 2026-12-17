@@ -13,40 +13,58 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="DiaTracker" />
-    <meta name="theme-color" content="#0f766e" />
+    <meta
+      name="theme-color"
+      content="#f6f7f9"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0b1014"
+      media="(prefers-color-scheme: dark)"
+    />
     <style>
       :root {
-        --bg: #f1f4f7;
-        --fg: #14202b;
-        --card: #fff;
-        --line: #d5dce3;
-        --g: #d9f3e2;
-        --y: #fff0c2;
-        --r: #fbd5d5;
-        --i: #e4edf5;
+        color-scheme: light dark;
+        --bg: #f6f7f9;
+        --sf: #fff;
+        --tx: #101828;
+        --mu: #667085;
+        --ln: #e4e7ec;
         --ac: #0f766e;
-        --b2: #2563eb;
-        --b3: #7c3aed;
-        --b4: #c2410c;
+        --ac2: #ccfbf1;
+        --onac: #fff;
+        --ok: #15803d;
+        --wn: #b45309;
+        --er: #dc2626;
+        --okb: #dcfce7;
+        --wnb: #fef3c7;
+        --erb: #fee2e2;
+        --r: 16px;
+        --sh: 0 1px 2px #1018280d, 0 1px 3px #1018281a;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0f151b;
-          --fg: #e8eef3;
-          --card: #18212a;
-          --line: #2c3945;
-          --g: #173a27;
-          --y: #483a12;
-          --r: #4a1d1d;
-          --i: #1f2d3a;
-          --ac: #14b8a6;
-          --b2: #3b82f6;
-          --b3: #8b5cf6;
-          --b4: #f97316;
+          --bg: #0b1014;
+          --sf: #141b22;
+          --tx: #f2f4f7;
+          --mu: #98a2b3;
+          --ln: #26313c;
+          --ac: #2dd4bf;
+          --ac2: #0f3b38;
+          --onac: #04201d;
+          --ok: #4ade80;
+          --wn: #fbbf24;
+          --er: #f87171;
+          --okb: #12301d;
+          --wnb: #3a2d0b;
+          --erb: #3d1818;
+          --sh: none;
         }
       }
       * {
         box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
       }
       [hidden] {
         display: none !important;
@@ -54,290 +72,635 @@
       body {
         margin: 0;
         background: var(--bg);
-        color: var(--fg);
+        color: var(--tx);
         font:
-          16px/1.4 system-ui,
+          16px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
           sans-serif;
-        padding: env(safe-area-inset-top) 0 0;
+        -webkit-font-smoothing: antialiased;
+        font-variant-numeric: tabular-nums;
       }
-      header {
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ac);
+        outline-offset: 2px;
+      }
+      .ic {
+        width: 22px;
+        height: 22px;
+        flex: none;
+      }
+      .hd {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 10px 14px;
-      }
-      header b {
-        font-size: 18px;
-      }
-      main {
-        padding: 0 12px 100px;
         max-width: 560px;
         margin: auto;
+        padding: calc(env(safe-area-inset-top) + 16px) 20px 4px;
       }
-      h3 {
-        margin: 0 0 6px;
-        font-size: 18px;
-      }
-      h2.s {
-        margin: 22px 4px 6px;
-        font-size: 13px;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        opacity: 0.65;
-      }
-      .c {
-        border-radius: 14px;
-        padding: 12px 14px;
-        margin: 8px 0;
-      }
-      .c .t {
-        font-size: 13px;
-        font-weight: 600;
-        opacity: 0.75;
-      }
-      .big {
-        font-size: 24px;
-        font-weight: 700;
-        line-height: 1.2;
-      }
-      .c small {
-        display: block;
-        opacity: 0.8;
-        margin-top: 3px;
-      }
-      .g {
-        background: var(--g);
-      }
-      .y {
-        background: var(--y);
-      }
-      .r {
-        background: var(--r);
-      }
-      .i {
-        background: var(--i);
-      }
-      .f {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 14px;
-        margin: 12px 0;
-      }
-      label {
-        display: block;
-        font-size: 14px;
-        margin: 10px 0 3px;
-        opacity: 0.85;
-      }
-      input,
-      select,
-      textarea,
-      button {
-        font: inherit;
-        width: 100%;
-        padding: 12px;
-        border-radius: 10px;
-        border: 1px solid var(--line);
-        background: var(--bg);
-        color: var(--fg);
-      }
-      input[type="checkbox"] {
-        width: auto;
-        margin-right: 6px;
-      }
-      button {
-        background: var(--ac);
-        color: #fff;
-        border: 0;
-        font-weight: 700;
-        margin-top: 14px;
-        padding: 15px;
-        font-size: 17px;
-      }
-      button.s {
-        background: var(--line);
-        color: var(--fg);
-      }
-      button.b2 {
-        background: var(--b2);
-      }
-      button.b3 {
-        background: var(--b3);
-      }
-      button.b4 {
-        background: var(--b4);
-      }
-      button:disabled {
-        opacity: 0.4;
-      }
-      .seg {
-        display: flex;
-        gap: 8px;
-      }
-      .seg label {
-        flex: 1;
+      .hd h1 {
+        font-size: 28px;
+        line-height: 1.15;
         margin: 0;
-        border: 2px solid var(--line);
-        border-radius: 10px;
-        padding: 12px;
-        text-align: center;
-        font-size: 16px;
-        font-weight: 600;
+        letter-spacing: -0.02em;
       }
-      .seg input {
-        display: none;
-      }
-      .seg label:has(input:checked) {
-        border-color: var(--ac);
-        background: var(--i);
-      }
-      .row {
-        display: grid;
-        grid-template-columns: 1fr 84px 84px;
-        gap: 8px;
-        align-items: center;
-        margin: 6px 0;
-      }
-      nav {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        display: flex;
-        background: var(--card);
-        border-top: 1px solid var(--line);
-        padding-bottom: env(safe-area-inset-bottom);
-      }
-      nav a {
-        flex: 1;
-        text-align: center;
-        padding: 7px 0;
-        font-size: 10px;
-        opacity: 0.6;
-        text-decoration: none;
-        color: var(--fg);
-      }
-      nav a span {
-        display: block;
-        font-size: 21px;
-      }
-      nav a.on {
-        opacity: 1;
+      .av {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--ac2);
         color: var(--ac);
         font-weight: 700;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
       }
-      #toast {
-        position: fixed;
-        top: 12px;
-        left: 50%;
-        transform: translateX(-50%);
-        background: #222;
-        color: #fff;
-        padding: 10px 16px;
-        border-radius: 20px;
-        z-index: 30;
-        display: none;
+      main {
+        max-width: 560px;
+        margin: auto;
+        padding: 8px 16px calc(100px + env(safe-area-inset-bottom));
       }
-      details {
+      .sec {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--mu);
+        margin: 26px 4px 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .card {
+        background: var(--sf);
+        border: 1px solid var(--ln);
+        border-radius: var(--r);
+        box-shadow: var(--sh);
+        margin: 10px 0;
+        overflow: hidden;
+      }
+      .pad {
+        padding: 16px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 16px;
+      }
+      .row + .row {
+        border-top: 1px solid var(--ln);
+      }
+      .grow {
+        flex: 1;
+        min-width: 0;
+      }
+      button.row {
+        width: 100%;
+        text-align: left;
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+      .tt {
+        font-weight: 600;
+      }
+      .mu {
+        color: var(--mu);
+        font-size: 14px;
+      }
+      .big {
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+      }
+      .chip {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 99px;
+        margin-left: 6px;
+        vertical-align: 2px;
+        white-space: nowrap;
+      }
+      .chip.ok {
+        background: var(--okb);
+        color: var(--ok);
+      }
+      .chip.wn {
+        background: var(--wnb);
+        color: var(--wn);
+      }
+      .chip.er {
+        background: var(--erb);
+        color: var(--er);
+      }
+      .rg {
+        position: relative;
+        width: 56px;
+        height: 56px;
+        flex: none;
+      }
+      .rg svg {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+      }
+      .rb,
+      .rf {
+        fill: none;
+        stroke-width: 3.4;
+      }
+      .rb {
+        stroke: var(--ln);
+      }
+      .rf {
+        stroke: currentColor;
+        stroke-linecap: round;
+      }
+      .rg b {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        color: var(--tx);
+      }
+      .rg.ok {
+        color: var(--ok);
+      }
+      .rg.wn {
+        color: var(--wn);
+      }
+      .rg.er {
+        color: var(--er);
+      }
+      .rg.n {
+        color: var(--mu);
+      }
+      .hero {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 16px;
+        border-radius: var(--r);
+        margin: 8px 0;
+      }
+      .hero.ok {
+        background: var(--okb);
+        color: var(--ok);
+      }
+      .hero.wn {
+        background: var(--wnb);
+        color: var(--wn);
+      }
+      .hero b {
+        display: block;
+        font-size: 18px;
+        color: var(--tx);
+      }
+      .hero span {
+        font-size: 14px;
+        color: var(--tx);
+        opacity: 0.8;
+      }
+      .hero .ic {
+        width: 28px;
+        height: 28px;
+      }
+      .qa {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
         margin: 12px 0;
       }
-      summary {
-        cursor: pointer;
-        padding: 6px 0;
-      }
-      .h {
-        font-size: 14px;
-        padding: 6px 0;
-        border-bottom: 1px solid var(--line);
+      .qb {
         display: flex;
-        gap: 10px;
+        flex-direction: column;
         align-items: center;
+        gap: 6px;
+        padding: 14px 6px;
+        border: 1px solid var(--ln);
+        background: var(--sf);
+        border-radius: var(--r);
+        box-shadow: var(--sh);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        color: var(--ac);
       }
-      .th {
-        max-width: 100%;
-        max-height: 160px;
-        border-radius: 8px;
-        margin-top: 8px;
+      .qb span {
+        color: var(--tx);
       }
-      .h .th {
-        width: 64px;
-        height: 64px;
-        object-fit: cover;
-        margin: 0;
+      .ib {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--ac2);
+        color: var(--ac);
+        display: grid;
+        place-items: center;
+        flex: none;
       }
-      #login {
-        max-width: 380px;
-        margin: 12vh auto;
-        padding: 0 18px;
+      .fl {
+        margin: 0 0 18px;
       }
-      #modal {
-        position: fixed;
-        inset: 0;
-        background: #000a;
+      .lb {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      input[type="text"],
+      input[type="number"],
+      input[type="date"],
+      input[type="datetime-local"],
+      input[type="email"],
+      input[type="password"],
+      textarea {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 14px;
+        border: 1px solid var(--ln);
+        border-radius: 12px;
+        background: var(--bg);
+        font-size: 16px;
+      }
+      .chips {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .c2 {
+        position: relative;
+      }
+      .c2 input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .c2 span {
         display: flex;
         align-items: center;
         justify-content: center;
-        z-index: 20;
-        padding: 18px;
+        min-height: 48px;
+        padding: 0 8px;
+        border: 1.5px solid var(--ln);
+        border-radius: 12px;
+        font-weight: 600;
+        text-align: center;
+        background: var(--sf);
       }
-      .mbox {
-        background: var(--card);
-        border-radius: 16px;
-        padding: 20px;
-        width: 100%;
-        max-width: 400px;
+      .c2 input:checked + span {
+        border-color: var(--ac);
+        background: var(--ac2);
+        color: var(--ac);
       }
-      #mb {
-        margin: 8px 0 4px;
-        line-height: 1.6;
+      .c2 input:focus-visible + span {
+        outline: 2px solid var(--ac);
+        outline-offset: 2px;
       }
-      .mbtn {
+      .stp {
         display: flex;
-        gap: 14px;
+        align-items: center;
+        gap: 8px;
+      }
+      .stp input {
+        text-align: center;
+        flex: 1;
+        min-width: 0;
+      }
+      .stp span {
+        color: var(--mu);
+      }
+      .stp button {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        border: 1px solid var(--ln);
+        background: var(--sf);
+        display: grid;
+        place-items: center;
+        padding: 0;
+        cursor: pointer;
+      }
+      .stp.sm input {
+        width: 64px;
+        flex: none;
+      }
+      .stp.sm button {
+        width: 44px;
+        height: 44px;
+      }
+      .btn {
+        width: 100%;
+        min-height: 52px;
+        border: 0;
+        border-radius: 14px;
+        background: var(--ac);
+        color: var(--onac);
+        font-weight: 700;
+        font-size: 17px;
+        margin-top: 16px;
+        cursor: pointer;
+        transition:
+          transform 0.1s,
+          opacity 0.2s;
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+      .btn:disabled {
+        opacity: 0.45;
+      }
+      .btn.ghost {
+        background: none;
+        color: var(--tx);
+        margin-top: 4px;
+      }
+      .btn.sec {
+        background: var(--ac2);
+        color: var(--ac);
+      }
+      .btn.dng {
+        background: var(--er);
+        color: #fff;
+      }
+      details.card > summary {
+        padding: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      details.card > summary::after {
+        content: "›";
+        transform: rotate(90deg);
+        color: var(--mu);
+        font-size: 20px;
+        line-height: 1;
+      }
+      details[open].card > summary::after {
+        transform: rotate(-90deg);
+      }
+      .tm {
+        margin: 0 0 4px;
+      }
+      .tm summary {
+        padding: 0 0 10px;
+        color: var(--ac);
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .tm input {
+        margin-bottom: 8px;
+      }
+      .hl {
+        padding: 12px 16px;
+        border-top: 1px solid var(--ln);
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        font-size: 14px;
+      }
+      .th {
+        max-width: 100%;
+        max-height: 180px;
+        border-radius: 12px;
+        display: block;
+        margin: 8px 0;
+      }
+      .hl .th {
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+        margin: 0;
+      }
+      .photo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 72px;
+        border: 2px dashed var(--ln);
+        border-radius: 14px;
+        color: var(--ac);
+        font-weight: 600;
+        cursor: pointer;
+        margin-bottom: 10px;
+      }
+      .photo input {
+        display: none;
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        color: var(--ac);
+        font-weight: 600;
+        background: none;
+        border: 0;
+        padding: 8px 0;
+        cursor: pointer;
+      }
+      .chk {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+      }
+      .chk input {
+        width: 22px;
+        height: 22px;
+        accent-color: var(--ac);
+      }
+      nav {
+        position: fixed;
+        inset: auto 0 0;
+        display: flex;
+        background: color-mix(in srgb, var(--sf) 92%, transparent);
+        backdrop-filter: blur(14px);
+        border-top: 1px solid var(--ln);
+        padding-bottom: env(safe-area-inset-bottom);
+        z-index: 10;
+      }
+      nav a {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 9px 0 8px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--mu);
+        text-decoration: none;
+        min-height: 56px;
+      }
+      nav a.on {
+        color: var(--ac);
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(76px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        background: var(--tx);
+        color: var(--bg);
+        padding: 11px 18px;
+        border-radius: 99px;
+        z-index: 40;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-weight: 600;
+        box-shadow: 0 8px 24px #0004;
+        max-width: 90vw;
+      }
+      #toast.err {
+        background: var(--er);
+        color: #fff;
+      }
+      #sheet {
+        position: fixed;
+        inset: 0;
+        background: #0008;
+        z-index: 30;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        animation: fi 0.2s;
+      }
+      .sh {
+        background: var(--sf);
+        width: 100%;
+        max-width: 560px;
+        border-radius: 24px 24px 0 0;
+        padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
+        animation: up 0.25s ease-out;
+      }
+      .grab {
+        width: 40px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--ln);
+        margin: 0 auto 14px;
+      }
+      .sh h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+      }
+      .kv {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 0;
+        border-top: 1px solid var(--ln);
+      }
+      .kv span {
+        color: var(--mu);
+      }
+      .kv b {
+        text-align: right;
+      }
+      .sk {
+        height: 84px;
+        border-radius: var(--r);
+        margin: 12px 0;
+        background: linear-gradient(90deg, var(--ln), var(--sf), var(--ln));
+        background-size: 200% 100%;
+        animation: sh 1.2s infinite;
+      }
+      #login {
+        max-width: 380px;
+        margin: 0 auto;
+        padding: calc(env(safe-area-inset-top) + 12vh) 24px 24px;
+      }
+      #login h1 {
+        margin: 0 0 20px;
+      }
+      .logo {
+        width: 64px;
+        height: 64px;
+        border-radius: 20px;
+        background: var(--ac2);
+        color: var(--ac);
+        display: grid;
+        place-items: center;
+        margin-bottom: 20px;
+      }
+      .logo .ic {
+        width: 34px;
+        height: 34px;
+      }
+      @keyframes up {
+        from {
+          transform: translateY(100%);
+        }
+      }
+      @keyframes fi {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes sh {
+        to {
+          background-position: -200% 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
       }
     </style>
   </head>
   <body>
-    <div id="toast"></div>
-    <div id="modal" hidden>
-      <div class="mbox">
-        <h3 id="mt"></h3>
+    <div id="toast" role="status" hidden></div>
+    <div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
+      <div class="sh">
+        <div class="grab"></div>
+        <h2 id="mt"></h2>
         <div id="mb"></div>
-        <div class="mbtn">
-          <button class="s" onclick="closeM()">Peruuta</button
-          ><button id="mok" onclick="okM()">Vahvista</button>
-        </div>
+        <button class="btn" id="mok" onclick="okM()">Vahvista</button
+        ><button class="btn ghost" onclick="closeM()">Peruuta</button>
       </div>
     </div>
     <div id="login" hidden>
-      <h2>🩸 DiaTracker</h2>
-      <label>Sähköposti</label
-      ><input id="em" type="email" autocomplete="username" /><label
-        >Salasana</label
-      ><input id="pw" type="password" autocomplete="current-password" /><button
-        onclick="signIn()"
-      >
-        Kirjaudu
-      </button>
+      <div class="logo" id="lg"></div>
+      <h1>DiaTracker</h1>
+      <div class="fl">
+        <label class="lb" for="em">Sähköposti</label
+        ><input id="em" type="email" autocomplete="username" />
+      </div>
+      <div class="fl">
+        <label class="lb" for="pw">Salasana</label
+        ><input id="pw" type="password" autocomplete="current-password" />
+      </div>
+      <button class="btn" onclick="signIn()">Kirjaudu</button>
     </div>
     <div id="app" hidden>
-      <header>
-        <b>🩸 DiaTracker</b
-        ><span
-          ><small id="who"></small>
-          <a
-            href="#"
-            onclick="
-              signOut();
-              return false;
-            "
-            >Ulos</a
-          ></span
-        >
+      <header class="hd">
+        <h1 id="ttl"></h1>
+        <button
+          class="av"
+          id="av"
+          onclick="logoutAsk()"
+          aria-label="Käyttäjä"
+        ></button>
       </header>
       <main id="view"></main>
-      <nav id="nav"></nav>
+      <nav id="nav" aria-label="Päävalikko"></nav>
     </div>
     <script src="config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -368,17 +731,46 @@
           "Iltapala",
           "Yö",
         ];
-      const TABS = [
-        ["home", "🏠", "Etusivu"],
-        ["pump", "💉", "Pumppu"],
-        ["sensor", "📡", "Sensori"],
-        ["ins", "🌡️", "Insuliini"],
-        ["stock", "📦", "Tarvikkeet"],
-        ["pen", "✏️", "Kynä"],
-        ["notes", "📝", "Muistio"],
+      const TITLES = {
+        home: "Etusivu",
+        pump: "Pumppu",
+        sensor: "Sensori",
+        stock: "Tarvikkeet",
+        more: "Lisää",
+        ins: "Insuliini",
+        pen: "Kynäsuhteet",
+        notes: "Muistio",
+      };
+      const NAV = [
+        ["home", "home", "Etusivu"],
+        ["pump", "drop", "Pumppu"],
+        ["sensor", "sensor", "Sensori"],
+        ["stock", "box", "Tarvikkeet"],
+        ["more", "more", "Lisää"],
       ];
+      const I = {
+        home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+        drop: '<path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z"/>',
+        sensor:
+          '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+        box: '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+        more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+        check: '<path d="M5 12l5 5 9-10"/>',
+        alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
+        chev: '<path d="M9 6l6 6-6 6"/>',
+        back: '<path d="M15 6l-6 6 6 6"/>',
+        cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+        therm: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>',
+        pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+        note: '<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        minus: '<path d="M5 12h14"/>',
+      };
+      const ico = (n) =>
+        `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
       let S = {
           tab: "home",
+          loaded: false,
           inv: [],
           exp: [],
           ev: [],
@@ -388,7 +780,8 @@
           url: {},
         },
         who = "",
-        _ok = null;
+        _ok = null,
+        _tt;
       const $ = (s) => document.querySelector(s),
         esc = (s) =>
           String(s ?? "").replace(
@@ -410,28 +803,29 @@
           h = Math.floor((m % 1440) / 60);
         return d ? `${d} vrk ${h} h` : `${h} h ${m % 60} min`;
       };
-      const opt = (a) => a.map((x) => `<option>${x}</option>`).join(""),
-        last = (k) => S.ev.find((e) => e.kind == k),
-        num = (id) => +$("#" + id).value;
+      const last = (k) => S.ev.find((e) => e.kind == k),
+        num = (id) => +$("#" + id).value,
+        val = (n) => document.querySelector(`input[name=${n}]:checked`).value;
+      const dDays = (x) =>
+          Math.floor((new Date(x) - new Date().setHours(0, 0, 0, 0)) / 864e5),
+        nxt = (a, l) => a[(a.indexOf(l) + 1) % a.length];
       const nowL = () =>
         new Date(Date.now() - new Date().getTimezoneOffset() * 6e4)
           .toISOString()
           .slice(0, 16);
-      const timeF = (id) => {
-        const n = nowL();
-        return `<label>Aika</label><input type="datetime-local" id="${id}" value="${n}" data-d="${n}">`;
-      };
       const getT = (id) => {
         const e = $("#" + id);
         return e.value && e.value != e.dataset.d
           ? new Date(e.value)
           : new Date();
       };
-      const toast = (m) => {
+      const toast = (m, err) => {
         const t = $("#toast");
-        t.textContent = m;
-        t.style.display = "block";
-        setTimeout(() => (t.style.display = "none"), 4000);
+        t.className = err ? "err" : "";
+        t.innerHTML = (err ? "" : ico("check")) + esc(m);
+        t.hidden = false;
+        clearTimeout(_tt);
+        _tt = setTimeout(() => (t.hidden = true), err ? 5000 : 2500);
       };
       const q = async (p) => {
         const r = await p;
@@ -456,37 +850,224 @@
           await load(true);
           toast(msg);
         } catch (e) {
-          toast("Virhe: " + (e.message || e));
+          toast("Virhe: " + (e.message || e), 1);
         }
       };
-      /* Vahvistusikkuna: nappi aktivoituu 0,8 s viiveellä, ettei tuplanapautus vahvista vahingossa */
-      function ask(t, b, fn, btn = "Vahvista") {
+      /* Vahvistus: tiivistelmä + nappi aktivoituu 0,8 s viiveellä (ei vahingossa tuplanapautuksella) */
+      function ask(t, rows, fn, btn = "Vahvista", danger) {
         $("#mt").textContent = t;
-        $("#mb").innerHTML = b;
+        $("#mb").innerHTML = rows
+          .map(
+            (r) => `<div class="kv"><span>${r[0]}</span><b>${r[1]}</b></div>`,
+          )
+          .join("");
         const o = $("#mok");
         o.textContent = btn;
+        o.className = "btn" + (danger ? " dng" : "");
         o.disabled = true;
         _ok = fn;
-        $("#modal").hidden = false;
+        $("#sheet").hidden = false;
         setTimeout(() => (o.disabled = false), 800);
       }
       const closeM = () => {
-          $("#modal").hidden = true;
+          $("#sheet").hidden = true;
           _ok = null;
         },
         okM = () => {
           const f = _ok;
           closeM();
+          navigator.vibrate?.(12);
           f && f();
         };
-      function card(t, start, hrs, warn = 12, x = "") {
-        if (!start)
-          return `<div class="c i"><div class="t">${t}</div>Ei vielä kirjattu</div>`;
+      /* ---- komponentit ---- */
+      const fl = (l, h) =>
+        `<div class="fl" role="group" aria-label="${l}"><div class="lb">${l}</div>${h}</div>`;
+      const pick = (n, a, sel, suf = "") =>
+        `<div class="chips">${a.map((v) => `<label class="c2"><input type="radio" name="${n}" value="${v}" ${String(v) == String(sel ?? a[0]) ? "checked" : ""}><span>${v}${suf}</span></label>`).join("")}</div>`;
+      const stepper = (id, v, step, unit = "", cls = "") =>
+        `<div class="stp ${cls}"><button type="button" aria-label="Vähennä" onclick="stp('${id}',-${step})">${ico("minus")}</button><input id="${id}" type="number" inputmode="decimal" step="any" value="${v}">${unit ? `<span>${unit}</span>` : ""}<button type="button" aria-label="Lisää" onclick="stp('${id}',${step})">${ico("plus")}</button></div>`;
+      const stp = (id, d) => {
+        const e = $("#" + id);
+        e.value = Math.max(0, +((+e.value || 0) + d).toFixed(2));
+      };
+      const timeBox = (id) => {
+        const n = nowL();
+        return `<details class="tm"><summary>Ajankohta: nyt · muuta</summary><input type="datetime-local" id="${id}" value="${n}" data-d="${n}" aria-label="Ajankohta"></details>`;
+      };
+      const st = (start, hrs, warn) => {
         const l = new Date(start).getTime() + hrs * 36e5 - Date.now(),
-          h = l / 36e5,
-          c = h < 0 ? "r" : h < warn ? "y" : "g";
-        return `<div class="c ${c}"><div class="t">${t}</div><div class="big">${h < 0 ? "Myöhässä " + dur(-l) : dur(l)}</div><small>${h < 0 ? "" : "jäljellä · "}asetettu ${fmt(start)}${x ? "<br>" + x : ""}</small></div>`;
+          h = l / 36e5;
+        return {
+          l,
+          h,
+          pct: Math.max(0, Math.min(1, l / (hrs * 36e5))),
+          k: h < 0 ? "er" : h < warn ? "wn" : "ok",
+        };
+      };
+      const CH = { ok: "Kunnossa", wn: "Pian", er: "Myöhässä" };
+      function tRow(t, start, hrs, warn = 12, meta = "") {
+        if (!start)
+          return `<div class="row"><div class="rg n"><b>–</b></div><div class="grow"><div class="tt">${t}</div><div class="mu">Ei vielä kirjattu</div></div></div>`;
+        const s = st(start, hrs, warn),
+          late = s.h < 0,
+          sh = late
+            ? "!"
+            : s.l >= 864e5
+              ? Math.floor(s.l / 864e5) + " vrk"
+              : Math.max(1, Math.ceil(s.l / 36e5)) + " h";
+        return `<div class="row"><div class="rg ${s.k}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="rb" cx="18" cy="18" r="15.9"/><circle class="rf" cx="18" cy="18" r="15.9" stroke-dasharray="${(s.pct * 100).toFixed(1)} 100"/></svg><b>${sh}</b></div>
+ <div class="grow"><div class="tt">${t}<span class="chip ${s.k}">${CH[s.k]}</span></div><div class="big">${late ? "Myöhässä " + dur(-s.l) : dur(s.l) + " jäljellä"}</div><div class="mu">Asetettu ${fmt(start)}${meta ? " · " + meta : ""}</div></div></div>`;
       }
+      const sv = (s) => s?.variant || "7",
+        setH = (s) => (sv(s) == "3" ? 72 : 168),
+        setRow = (s) =>
+          tRow(
+            `Setti (${sv(s)} pv)`,
+            s?.occurred_at,
+            setH(s),
+            12,
+            esc(s?.site || ""),
+          );
+      const img = (e) =>
+        e.photo_path && S.url[e.photo_path]
+          ? `<a href="${S.url[e.photo_path]}" target="_blank" rel="noopener"><img class="th" alt="Sensorin sarjanumero" src="${S.url[e.photo_path]}"></a>`
+          : "";
+      const link = (k, i, t, d) =>
+        `<button class="row" onclick="go('${k}')"><div class="ib">${ico(i)}</div><div class="grow"><div class="tt">${t}</div><div class="mu">${d}</div></div>${ico("chev")}</button>`;
+      const back = () =>
+        `<button class="back" onclick="go('more')">${ico("back")}Lisää</button>`;
+      const V = {
+        home() {
+          const s = last("set"),
+            n = last("sensor"),
+            i = last("insulin_warm"),
+            att = [],
+            faulty = n?.status == "faulty";
+          [
+            [s && st(s.occurred_at, setH(s), 12), "Setti"],
+            [n && !faulty && st(n.occurred_at, 360, 24), "Sensori"],
+            [i && st(i.occurred_at, S.days * 24, 72), "NovoRapid"],
+          ].forEach(
+            ([x, l]) =>
+              x &&
+              x.k != "ok" &&
+              att.push(l + (x.k == "er" ? " myöhässä" : " pian")),
+          );
+          if (faulty) att.push("Sensori viallinen");
+          const low = S.inv.filter((x) => x.qty <= x.warn_at);
+          low.forEach((x) => att.push(x.label + " vähissä"));
+          S.exp.forEach(
+            (e) =>
+              e.expires &&
+              dDays(e.expires) < 30 &&
+              att.push(
+                e.label +
+                  (dDays(e.expires) < 0 ? " vanhentunut" : " vanhenee pian"),
+              ),
+          );
+          return `<div class="hero ${att.length ? "wn" : "ok"}">${ico(att.length ? "alert" : "check")}<div><b>${att.length ? att.length + " asiaa huomioitavana" : "Kaikki kunnossa"}</b>${att.length ? `<span>${att.map(esc).join(" · ")}</span>` : ""}</div></div>
+ <div class="qa">${[
+   ["pump", "drop", "Vaihda setti"],
+   ["sensor", "sensor", "Uusi sensori"],
+   ["ins", "therm", "Uusi ampulli"],
+ ]
+   .map(
+     (a) =>
+       `<button class="qb" onclick="go('${a[0]}')">${ico(a[1])}<span>${a[2]}</span></button>`,
+   )
+   .join("")}</div>
+ <h2 class="sec">Ajastimet</h2><div class="card">${setRow(s)}${faulty ? `<div class="row"><div class="rg er"><b>!</b></div><div class="grow"><div class="tt">Sensori<span class="chip er">Viallinen</span></div><div class="mu">Aseta uusi sensori</div></div></div>` : tRow("Sensori", n?.occurred_at, 360, 24, n?.serial ? "Sarjanro " + esc(n.serial) : "")}${tRow("NovoRapid huoneenlämmössä", i?.occurred_at, S.days * 24, 72)}</div>
+ <h2 class="sec">Tarvikkeet</h2><div class="card">${low.length ? low.map((x) => `<div class="row"><div class="grow"><div class="tt">${x.label}<span class="chip wn">Vähissä</span></div><div class="mu">Ilmoitusraja ${x.warn_at}</div></div><div class="big">${x.qty}</div></div>`).join("") : `<div class="row"><div class="ib">${ico("check")}</div><div class="tt">Kaikkia riittää</div></div>`}</div>
+ <h2 class="sec">Hätälääkkeet</h2><div class="card">${S.exp
+   .map((e) => {
+     if (!e.expires)
+       return `<div class="row"><div class="grow"><div class="tt">${e.label}</div><div class="mu">Viimeistä käyttöpäivää ei kirjattu</div></div></div>`;
+     const d = dDays(e.expires),
+       k = d < 0 ? "er" : d < 30 ? "wn" : "ok";
+     return `<div class="row"><div class="grow"><div class="tt">${e.label}<span class="chip ${k}">${d < 0 ? "Vanhentunut" : d < 30 ? "Pian" : "Kunnossa"}</span></div><div class="mu">Vanhenee ${new Date(e.expires).toLocaleDateString("fi-FI")} · ${d} pv</div></div></div>`;
+   })
+   .join("")}</div>`;
+        },
+        pump() {
+          const s = last("set"),
+            h = S.ev
+              .filter((e) => e.kind == "set")
+              .slice(0, 20)
+              .map(
+                (e) =>
+                  `<div class="hl"><div><b>Setti ${sv(e)} pv</b> · ${fmt(e.occurred_at)}<div class="mu">${esc(e.site || "-")}${e.units != null ? " · " + e.units + " yks" : ""} · ${esc(e.who || "?")}</div></div></div>`,
+              )
+              .join("");
+          return `<div class="card">${setRow(s)}</div><h2 class="sec">Setin vaihto</h2><div class="card pad">
+ ${fl("Setin tyyppi", pick("sv", [7, 3], 7, " pv"))}${fl("Vaihtopaikka", pick("s2", SITES, nxt(SITES, s?.site)))}${fl("Insuliinia säiliössä letkun täytön jälkeen", stepper("u2", 80, 5, "yks"))}${timeBox("t2")}
+ <button class="btn" onclick="doSet()">Vaihda setti</button></div><details class="card"><summary>Vaihtohistoria</summary>${h || '<div class="hl mu">Ei vielä kirjauksia</div>'}</details>`;
+        },
+        sensor() {
+          const n = last("sensor"),
+            f = n?.status == "faulty",
+            h = S.ev
+              .filter((e) => e.kind == "sensor")
+              .slice(0, 20)
+              .map(
+                (e) =>
+                  `<div class="hl">${img(e)}<div><b>${fmt(e.occurred_at)}</b>${e.status == "faulty" ? ' <span class="chip er">Viallinen</span>' : ""}<div class="mu">Sarjanro ${esc(e.serial || "-")} · ${esc(e.site || "-")}${e.note ? " · " + esc(e.note) : ""}</div></div></div>`,
+              )
+              .join("");
+          return `<div class="card">${f ? `<div class="row"><div class="rg er"><b>!</b></div><div class="grow"><div class="tt">Sensori<span class="chip er">Viallinen</span></div></div></div>` : tRow("Sensori", n?.occurred_at, 360, 24, n?.serial ? "Sarjanro " + esc(n.serial) : "")}</div>${n ? img(n) : ""}
+ <h2 class="sec">Uusi sensori</h2><div class="card pad"><div class="lb">Kuva sarjanumerosta (asettimen pohja)</div><label class="photo">${ico("cam")}Ota kuva<input type="file" id="ph" accept="image/*" capture="environment" onchange="prev(this)"></label><img id="pv" class="th" alt="Valittu kuva" hidden>
+ <div class="fl"><label class="lb" for="sn">Sarjanumero (voi kirjoittaa käsin)</label><input type="text" id="sn" autocomplete="off"></div>${fl("Asetuspaikka", pick("s3", ARMS, nxt(ARMS, n?.site)))}
+ <div class="fl"><label class="lb" for="sm">Huomio</label><input type="text" id="sm"></div><label class="chk"><input type="checkbox" id="pt" checked>Käytettiin tarra (−1 tarra)</label>${timeBox("t3")}
+ <button class="btn" onclick="doSensor()">Sensori asetettu</button></div>
+ ${n && !f ? `<details class="card"><summary>Merkitse sensori vialliseksi</summary><div class="pad"><textarea id="fr" rows="3" placeholder="Mikä meni vikaan?" aria-label="Vian kuvaus"></textarea><button class="btn dng" onclick="doFault()">Merkitse viovaksi</button></div></details>` : ""}
+ <details class="card"><summary>Sensorihistoria</summary>${h || '<div class="hl mu">Ei vielä kirjauksia</div>'}</details>`;
+        },
+        ins() {
+          const i = last("insulin_warm"),
+            f = S.inv.find((x) => x.item == "insulin_fridge");
+          return (
+            back() +
+            `<div class="card">${tRow("NovoRapid huoneenlämmössä", i?.occurred_at, S.days * 24, 72)}<div class="row"><div class="grow mu">Ampulleja jääkaapissa</div><div class="big">${f?.qty ?? 0}</div></div></div>
+ <h2 class="sec">Uusi ampulli</h2><div class="card pad">${timeBox("t4")}<button class="btn" onclick="doWarm()">Otettu huoneenlämpöön</button></div>
+ <details class="card"><summary>Asetukset</summary><div class="pad">${fl("Käyttöaika huoneenlämmössä", stepper("dy", S.days, 1, "vrk"))}<button class="btn sec" onclick="saveDays()">Tallenna</button></div></details>`
+          );
+        },
+        stock() {
+          const g = S.inv.find((x) => x.item == "glucose_strip");
+          return `<div class="card">${S.inv.map((i) => `<div class="row"><div class="grow tt">${i.label}</div>${stepper("q_" + i.item, i.qty, 1, "", "sm")}</div>`).join("")}<div class="pad"><button class="btn" style="margin:0" onclick="saveStock()">Tallenna saldot</button></div></div>
+ ${g ? `<h2 class="sec">Glukoosiliuskat</h2><div class="card pad"><div class="big">${g.qty} pakettia</div><button class="btn sec" onclick="packDone()">Paketti loppui (−1 paketti)</button></div>` : ""}
+ <h2 class="sec">Hätälääkkeet</h2><div class="card pad">${S.exp.map((e) => `<div class="fl"><label class="lb" for="e_${e.item}">${e.label}: viimeinen käyttöpäivä</label><input type="date" id="e_${e.item}" value="${e.expires || ""}"></div>`).join("")}<button class="btn sec" style="margin-top:0" onclick="saveExp()">Tallenna päiväykset</button></div>
+ <details class="card"><summary>Ilmoitusrajat</summary>${S.inv.map((i) => `<div class="row"><div class="grow">${i.label}</div>${stepper("w_" + i.item, i.warn_at, 1, "", "sm")}</div>`).join("")}<div class="pad"><div class="mu">Tallenna muutokset Saldot-napilla.</div></div></details>`;
+        },
+        more() {
+          return `<div class="card">${link("ins", "therm", "Insuliini", "Huoneenlämpöön otto ja ajastin")}${link("pen", "pen", "Kynäsuhteet", "Yksikköä per hh")}${link("notes", "note", "Muistio", "Yhteiset merkinnät ja käyntiajat")}</div>`;
+        },
+        pen() {
+          const c = cur();
+          return (
+            back() +
+            `<p class="mu">Yksikköä per hh. Hoitotiimin kanssa sovitut arvot, sovellus ei laske annoksia.</p><div class="card">${SLOTS.map((s, i) => `<div class="row"><div class="grow tt">${s}</div>${stepper("p" + i, c[s]?.units_per_ch ?? 0, 0.05, "", "sm")}</div>`).join("")}<div class="pad"><button class="btn" style="margin:0" onclick="savePen()">Tallenna muutokset</button></div></div>
+ ${S.pr[0] ? `<p class="mu">Viimeksi muutettu ${fmt(S.pr[0].created_at)}</p>` : ""}<details class="card"><summary>Muutoshistoria</summary>${S.pr
+   .slice(0, 40)
+   .map(
+     (r) =>
+       `<div class="hl"><div>${fmt(r.created_at)} · <b>${esc(r.slot)}</b> ${r.units_per_ch}<div class="mu">${esc(r.changed_by || "?")}</div></div></div>`,
+   )
+   .join("")}</details>`
+          );
+        },
+        notes() {
+          return (
+            back() +
+            `<div class="card pad"><textarea id="nb" rows="3" placeholder="Uusi merkintä (esim. käyntiajat)" aria-label="Uusi merkintä"></textarea><button class="btn" onclick="addNote()">Lisää</button></div>` +
+            S.nt
+              .map(
+                (n) =>
+                  `<div class="card pad">${esc(n.body).replace(/\n/g, "<br>")}<div class="mu" style="margin-top:8px">${esc(n.author || "?")} · ${fmt(n.created_at)}</div><button class="btn ghost" style="margin:6px 0 0;min-height:40px" onclick="delNote(${n.id})">Poista</button></div>`,
+              )
+              .join("")
+          );
+        },
+      };
       const cur = () => {
         const m = {};
         S.pr.forEach((r) => {
@@ -494,201 +1075,17 @@
         });
         return m;
       };
-      const sv = (s) => s?.variant || "7",
-        setCard = (s, x) =>
-          card(
-            `Setti (${sv(s)} pv)`,
-            s?.occurred_at,
-            sv(s) == "3" ? 72 : 168,
-            12,
-            x,
-          );
-      const img = (e) =>
-        e.photo_path && S.url[e.photo_path]
-          ? `<a href="${S.url[e.photo_path]}" target="_blank"><img class="th" src="${S.url[e.photo_path]}"></a>`
-          : "";
-      const seg = (n, a) =>
-        `<div class="seg">${a.map((v, i) => `<label><input type="radio" name="${n}" value="${v}" ${i ? "" : "checked"}><span>${v} pv</span></label>`).join("")}</div>`;
-      const V = {
-        home() {
-          const s = last("set"),
-            n = last("sensor"),
-            i = last("insulin_warm");
-          let o =
-            '<h2 class="s">Ajastimet</h2>' +
-            setCard(
-              s,
-              s
-                ? [
-                    s.site ? "Paikka: " + esc(s.site) : "",
-                    s.units != null ? `Säiliössä alussa: ${s.units} yks` : "",
-                  ]
-                    .filter(Boolean)
-                    .join("<br>")
-                : "",
-            ) +
-            (n?.status == "faulty"
-              ? '<div class="c r"><div class="t">Sensori</div><div class="big">Viallinen – aseta uusi</div></div>'
-              : card(
-                  "Sensori",
-                  n?.occurred_at,
-                  360,
-                  24,
-                  n?.serial ? "Sarjanro: " + esc(n.serial) : "",
-                )) +
-            card("Huoneenlämpöinen NovoRapid", i?.occurred_at, S.days * 24, 48);
-          const low = S.inv.filter((x) => x.qty <= x.warn_at);
-          o +=
-            '<h2 class="s">Tarvikkeet</h2>' +
-            (low.length
-              ? low
-                  .map(
-                    (x) =>
-                      `<div class="c y"><div class="t">${x.label}</div><div class="big">${x.qty} jäljellä</div><small>Ilmoitusraja ${x.warn_at}</small></div>`,
-                  )
-                  .join("")
-              : '<div class="c g"><b>Kaikkia riittää</b></div>');
-          o +=
-            '<h2 class="s">Hätälääkkeet</h2>' +
-            S.exp
-              .map((e) => {
-                if (!e.expires)
-                  return `<div class="c i"><div class="t">${e.label}</div>Viimeistä käyttöpäivää ei kirjattu</div>`;
-                const d = Math.floor(
-                  (new Date(e.expires) - new Date().setHours(0, 0, 0, 0)) /
-                    864e5,
-                );
-                return `<div class="c ${d < 0 ? "r" : d < 30 ? "y" : "g"}"><div class="t">${e.label}</div><b>Vanhenee ${new Date(e.expires).toLocaleDateString("fi-FI")}</b> (${d} pv)</div>`;
-              })
-              .join("");
-          return o;
-        },
-        pump() {
-          const s = last("set");
-          const h = S.ev
-            .filter((e) => e.kind == "set")
-            .slice(0, 20)
-            .map(
-              (e) =>
-                `<div class="h"><span><b>Setti ${sv(e)} pv</b> ${fmt(e.occurred_at)}<br>${esc(e.site || "-")}${e.units != null ? ", " + e.units + " yks" : ""} (${esc(e.who || "?")})</span></div>`,
-            )
-            .join("");
-          return (
-            setCard(s) +
-            `<div class="f"><h3>💉 Setin vaihto</h3><label>Setin tyyppi</label>${seg("sv", [7, 3])}<label>Vaihtopaikka</label><select id="s2">${opt(SITES)}</select>
- <label>Insuliinia säiliössä letkun täytön jälkeen (yks)</label><input id="u2" type="number" inputmode="decimal" value="80">${timeF("t2")}
- <button onclick="doSet()">Vaihda setti</button></div>
- <details><summary>Vaihtohistoria</summary>${h}</details>`
-          );
-        },
-        sensor() {
-          const n = last("sensor"),
-            f = n?.status == "faulty";
-          const h = S.ev
-            .filter((e) => e.kind == "sensor")
-            .slice(0, 20)
-            .map(
-              (e) =>
-                `<div class="h">${img(e)}<span><b>${fmt(e.occurred_at)}</b>${e.status == "faulty" ? " ⚠️ VIALLINEN" : ""}<br>Sarjanro: ${esc(e.serial || "-")}, ${esc(e.site || "-")}<br>${esc(e.note || "")}</span></div>`,
-            )
-            .join("");
-          return (
-            (f
-              ? '<div class="c r"><div class="t">Sensori</div><div class="big">Merkitty vialliseksi</div></div>'
-              : card(
-                  "Sensori",
-                  n?.occurred_at,
-                  360,
-                  24,
-                  n?.serial ? "Sarjanro: " + esc(n.serial) : "",
-                )) +
-            (n ? img(n) : "") +
-            `<div class="f"><h3>📡 Uusi sensori</h3><label>📷 Kuva sarjanumerosta (asettimen pohja)</label><input type="file" id="ph" accept="image/*" capture="environment" onchange="prev(this)"><img id="pv" class="th" hidden>
- <label>Sarjanumero (voi kirjoittaa myös käsin)</label><input id="sn"><label>Asetuspaikka</label><select id="s3">${opt(ARMS)}</select>
- <label>Huomio</label><input id="sm"><label><input type="checkbox" id="pt" checked>Käytettiin tarra (−1 tarra)</label>${timeF("t3")}<button class="b3" onclick="doSensor()">Sensori asetettu</button></div>` +
-            (n && !f
-              ? `<details><summary>Merkitse nykyinen sensori viovaksi</summary><textarea id="fr" placeholder="Mikä meni vikaan?"></textarea><button class="s" onclick="doFault()">Merkitse viovaksi</button></details>`
-              : "") +
-            `<details><summary>Sensorihistoria</summary>${h}</details>`
-          );
-        },
-        ins() {
-          const i = last("insulin_warm"),
-            f = S.inv.find((x) => x.item == "insulin_fridge");
-          return (
-            card(
-              "Huoneenlämpöinen NovoRapid",
-              i?.occurred_at,
-              S.days * 24,
-              48,
-            ) +
-            `<div class="c i"><div class="t">Ampulleja jääkaapissa</div><div class="big">${f?.qty ?? 0}</div></div>
- <div class="f"><h3>🌡️ Uusi ampulli</h3>${timeF("t4")}<button class="b4" onclick="doWarm()">Otettu huoneenlämpöön</button></div>
- <details><summary>Asetukset</summary><label>Käyttöaika huoneenlämmössä (vrk)</label><input id="dy" type="number" value="${S.days}"><button class="s" onclick="saveDays()">Tallenna</button></details>`
-          );
-        },
-        stock() {
-          const g = S.inv.find((x) => x.item == "glucose_strip");
-          return (
-            `<div class="f"><h3>Saldot</h3><div class="row"><b></b><small>Määrä</small><small>Raja</small></div>` +
-            S.inv
-              .map(
-                (i) =>
-                  `<div class="row"><span>${i.label}</span><input type="number" inputmode="numeric" id="q_${i.item}" value="${i.qty}"><input type="number" inputmode="numeric" id="w_${i.item}" value="${i.warn_at}"></div>`,
-              )
-              .join("") +
-            `<button onclick="saveStock()">Tallenna saldot</button></div>` +
-            (g
-              ? `<div class="f"><h3>🩸 Glukoosiliuskat</h3><div class="big">${g.qty} pakettia</div><button class="b2" onclick="packDone()">Paketti loppui (−1 paketti)</button></div>`
-              : "") +
-            `<div class="f"><h3>Hätälääkkeet</h3>` +
-            S.exp
-              .map(
-                (e) =>
-                  `<label>${e.label} viimeinen käyttöpäivä</label><input type="date" id="e_${e.item}" value="${e.expires || ""}">`,
-              )
-              .join("") +
-            `<button onclick="saveExp()">Tallenna päiväykset</button></div>`
-          );
-        },
-        pen() {
-          const c = cur();
-          return (
-            `<p><small>Yksikköä per hh. Hoitotiimin kanssa sovitut arvot, sovellus ei laske annoksia.</small></p><div class="f">` +
-            SLOTS.map(
-              (s, i) =>
-                `<label>${s}</label><input type="number" step="0.05" inputmode="decimal" id="p${i}" value="${c[s]?.units_per_ch ?? 0}">`,
-            ).join("") +
-            `<button onclick="savePen()">Tallenna muutokset</button></div>` +
-            (S.pr[0]
-              ? `<small>Viimeksi muutettu ${fmt(S.pr[0].created_at)}</small>`
-              : "") +
-            `<details><summary>Muutoshistoria</summary>${S.pr
-              .slice(0, 40)
-              .map(
-                (r) =>
-                  `<div class="h">${fmt(r.created_at)} – <b>${esc(r.slot)}</b> ${r.units_per_ch} (${esc(r.changed_by || "?")})</div>`,
-              )
-              .join("")}</details>`
-          );
-        },
-        notes() {
-          return (
-            `<div class="f"><textarea id="nb" rows="3" placeholder="Uusi merkintä (esim. käyntiajat)"></textarea><button onclick="addNote()">Lisää</button></div>` +
-            S.nt
-              .map(
-                (n) =>
-                  `<div class="f">${esc(n.body).replace(/\n/g, "<br>")}<small style="display:block;opacity:.7">${esc(n.author || "?")} · ${fmt(n.created_at)}</small><button class="s" onclick="delNote(${n.id})">Poista</button></div>`,
-              )
-              .join("")
-          );
-        },
-      };
+      const nav = (t) => (["ins", "pen", "notes"].includes(t) ? "more" : t);
       const render = () => {
-        $("#view").innerHTML = V[S.tab]();
-        $("#nav").innerHTML = TABS.map(
-          (t) =>
-            `<a href="#" class="${t[0] == S.tab ? "on" : ""}" onclick="go('${t[0]}');return false"><span>${t[1]}</span>${t[2]}</a>`,
+        $("#ttl").textContent = TITLES[S.tab];
+        $("#av").textContent = (who[0] || "?").toUpperCase();
+        document.title = "DiaTracker";
+        $("#view").innerHTML = S.loaded
+          ? V[S.tab]()
+          : '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+        $("#nav").innerHTML = NAV.map(
+          ([k, i, l]) =>
+            `<a href="#" ${nav(S.tab) == k ? 'class="on" aria-current="page"' : ""} onclick="go('${k}');return false">${ico(i)}<span>${l}</span></a>`,
         ).join("");
       };
       const go = (t) => {
@@ -718,7 +1115,7 @@
             .limit(50),
         ]);
         const e = r.find((x) => x.error);
-        if (e) return toast("Virhe: " + e.error.message);
+        if (e) return toast("Virhe: " + e.error.message, 1);
         [S.inv, S.exp, , S.ev, S.pr, S.nt] = r.map((x) => x.data);
         S.days = +(r[2].data.find((x) => x.key == "insulin_days")?.value || 28);
         const miss = [
@@ -736,15 +1133,17 @@
             if (x.signedUrl) S.url[x.path] = x.signedUrl;
           });
         }
+        const first = !S.loaded;
+        S.loaded = true;
         if (
           !force &&
-          (!$("#modal").hidden ||
+          !first &&
+          (!$("#sheet").hidden ||
             (document.activeElement?.closest("#view") && S.tab != "home"))
         )
           return;
         render();
       }
-      /* Kuva pienennetään (max 1400 px, JPEG) ennen lähetystä */
       async function shrink(f) {
         const b = await createImageBitmap(f),
           k = Math.min(1, 1400 / Math.max(b.width, b.height)),
@@ -763,13 +1162,19 @@
         } else p.hidden = true;
       };
       const doSet = () => {
-        const v = document.querySelector("input[name=sv]:checked").value,
+        const v = val("sv"),
           t = getT("t2"),
-          site = $("#s2").value,
+          site = val("s2"),
           u = num("u2");
         ask(
           "Vaihdetaanko setti?",
-          `<b>Setti ${v} pv</b><br>Paikka: ${site}<br>Säiliössä: ${u} yks<br>Aika: ${fmt(t)}<br><small>Saldo: −1 setti (${v} pv), −1 säiliö (${v} pv)</small>`,
+          [
+            ["Setti", v + " pv"],
+            ["Paikka", site],
+            ["Säiliössä", u + " yks"],
+            ["Aika", fmt(t)],
+            ["Saldo", `−1 setti, −1 säiliö (${v} pv)`],
+          ],
           () =>
             run(async () => {
               await ev("set", t, { site, units: u, variant: v });
@@ -780,14 +1185,23 @@
       };
       const doSensor = () => {
         const t = getT("t3"),
-          site = $("#s3").value,
+          site = val("s3"),
           f = $("#ph").files[0],
-          sn = $("#sn").value || null,
-          nt = $("#sm").value || null,
+          sn = $("#sn").value.trim() || null,
+          nt = $("#sm").value.trim() || null,
           pt = $("#pt").checked;
         ask(
           "Asetetaanko uusi sensori?",
-          `Paikka: ${site}<br>Sarjanro: ${esc(sn || "-")}<br>Aika: ${fmt(t)}<br>${f ? "📷 Kuva mukana" : "⚠️ <b>Kuvaa ei ole otettu</b>"}<br><small>Saldo: −1 sensori${pt ? ", −1 tarra" : ""}</small>`,
+          [
+            ["Paikka", site],
+            ["Sarjanro", esc(sn || "-")],
+            ["Aika", fmt(t)],
+            [
+              "Kuva",
+              f ? "Mukana ✓" : '<span style="color:var(--er)">Ei kuvaa!</span>',
+            ],
+            ["Saldo", "−1 sensori" + (pt ? ", −1 tarra" : "")],
+          ],
           () =>
             run(async () => {
               let path = null;
@@ -812,10 +1226,11 @@
             }, "Sensori kirjattu"),
         );
       };
-      const doFault = () =>
+      const doFault = () => {
+        const r = $("#fr").value.trim();
         ask(
           "Merkitäänkö sensori viovaksi?",
-          esc($("#fr").value) || "<i>Ei syytä kirjattu</i>",
+          [["Syy", esc(r) || "Ei kirjattu"]],
           () =>
             run(async () => {
               const n = last("sensor");
@@ -824,17 +1239,24 @@
                   .from("events")
                   .update({
                     status: "faulty",
-                    note: ((n.note || "") + " VIKA: " + $("#fr").value).trim(),
+                    note: ((n.note || "") + " VIKA: " + r).trim(),
                   })
                   .eq("id", n.id),
               );
             }, "Merkitty viovaksi"),
+          "Merkitse viovaksi",
+          1,
         );
+      };
       const doWarm = () => {
         const t = getT("t4");
         ask(
           "Otetaanko uusi ampulli käyttöön?",
-          `Aika: ${fmt(t)}<br><small>Saldo: −1 ampulli jääkaapista. Ajastin alkaa (${S.days} vrk).</small>`,
+          [
+            ["Aika", fmt(t)],
+            ["Käyttöaika", S.days + " vrk"],
+            ["Saldo", "−1 ampulli jääkaapista"],
+          ],
           () =>
             run(async () => {
               await ev("insulin_warm", t, {});
@@ -845,7 +1267,7 @@
       const packDone = () =>
         ask(
           "Liuskapaketti loppui?",
-          "<small>Saldo: −1 glukoosiliuskapaketti</small>",
+          [["Saldo", "−1 glukoosiliuskapaketti"]],
           () => run(() => adj("glucose_strip", -1), "Paketti vähennetty"),
         );
       const saveDays = () =>
@@ -904,10 +1326,18 @@
       const delNote = (id) =>
         ask(
           "Poistetaanko merkintä?",
-          "",
+          [],
           () =>
             run(() => q(sb.from("notes").delete().eq("id", id)), "Poistettu"),
           "Poista",
+          1,
+        );
+      const logoutAsk = () =>
+        ask(
+          "Kirjaudutaanko ulos?",
+          [["Käyttäjä", esc(who)]],
+          signOut,
+          "Kirjaudu ulos",
         );
       async function signIn() {
         try {
@@ -915,10 +1345,10 @@
             email: $("#em").value.trim(),
             password: $("#pw").value,
           });
-          if (error) toast("Kirjautuminen epäonnistui: " + error.message);
+          if (error) toast("Kirjautuminen epäonnistui: " + error.message, 1);
           else start();
         } catch (e) {
-          toast("Virhe: " + e.message);
+          toast("Virhe: " + e.message, 1);
         }
       }
       const signOut = async () => {
@@ -926,9 +1356,10 @@
         location.reload();
       };
       async function start() {
+        $("#lg").innerHTML = ico("drop");
         if (CFG_ERR) {
           $("#login").hidden = false;
-          $("#login").innerHTML = "<h2>Asetusvirhe</h2><p>" + CFG_ERR + "</p>";
+          $("#login").innerHTML = "<h1>Asetusvirhe</h1><p>" + CFG_ERR + "</p>";
           return;
         }
         const { data } = await sb.auth.getSession();
@@ -938,11 +1369,20 @@
           return;
         }
         who = data.session.user.email.split("@")[0];
-        $("#who").textContent = who;
         $("#login").hidden = true;
         $("#app").hidden = false;
+        render();
         load();
       }
+      $("#pw").addEventListener("keydown", (e) => {
+        if (e.key == "Enter") signIn();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key == "Escape" && !$("#sheet").hidden) closeM();
+      });
+      $("#sheet").addEventListener("click", (e) => {
+        if (e.target.id == "sheet") closeM();
+      });
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden && who) load();
       });
