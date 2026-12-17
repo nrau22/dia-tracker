@@ -23,647 +23,7 @@
       content="#0b1014"
       media="(prefers-color-scheme: dark)"
     />
-    <style>
-      :root {
-        color-scheme: light dark;
-        --bg: #f6f7f9;
-        --sf: #fff;
-        --tx: #101828;
-        --mu: #667085;
-        --ln: #e4e7ec;
-        --ac: #0f766e;
-        --ac2: #ccfbf1;
-        --onac: #fff;
-        --ok: #15803d;
-        --wn: #b45309;
-        --er: #dc2626;
-        --okb: #dcfce7;
-        --wnb: #fef3c7;
-        --erb: #fee2e2;
-        --r: 16px;
-        --sh: 0 1px 2px #1018280d, 0 1px 3px #1018281a;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0b1014;
-          --sf: #141b22;
-          --tx: #f2f4f7;
-          --mu: #98a2b3;
-          --ln: #26313c;
-          --ac: #2dd4bf;
-          --ac2: #0f3b38;
-          --onac: #04201d;
-          --ok: #4ade80;
-          --wn: #fbbf24;
-          --er: #f87171;
-          --okb: #12301d;
-          --wnb: #3a2d0b;
-          --erb: #3d1818;
-          --sh: none;
-        }
-      }
-      * {
-        box-sizing: border-box;
-        -webkit-tap-highlight-color: transparent;
-      }
-      [hidden] {
-        display: none !important;
-      }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--tx);
-        font:
-          16px/1.45 -apple-system,
-          BlinkMacSystemFont,
-          "Segoe UI",
-          Roboto,
-          sans-serif;
-        -webkit-font-smoothing: antialiased;
-        font-variant-numeric: tabular-nums;
-      }
-      button,
-      input,
-      select,
-      textarea {
-        font: inherit;
-        color: inherit;
-      }
-      :focus-visible {
-        outline: 2px solid var(--ac);
-        outline-offset: 2px;
-      }
-      .ic {
-        width: 22px;
-        height: 22px;
-        flex: none;
-      }
-      .hd {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        max-width: 560px;
-        margin: auto;
-        padding: calc(env(safe-area-inset-top) + 16px) 20px 4px;
-      }
-      .hd h1 {
-        font-size: 28px;
-        line-height: 1.15;
-        margin: 0;
-        letter-spacing: -0.02em;
-      }
-      .av {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: var(--ac2);
-        color: var(--ac);
-        font-weight: 700;
-        border: 0;
-        padding: 0;
-        cursor: pointer;
-      }
-      main {
-        max-width: 560px;
-        margin: auto;
-        padding: 8px 16px calc(100px + env(safe-area-inset-bottom));
-      }
-      .sec {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--mu);
-        margin: 26px 4px 8px;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-      }
-      .card {
-        background: var(--sf);
-        border: 1px solid var(--ln);
-        border-radius: var(--r);
-        box-shadow: var(--sh);
-        margin: 10px 0;
-        overflow: hidden;
-      }
-      .pad {
-        padding: 16px;
-      }
-      .row {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 14px 16px;
-      }
-      .row + .row {
-        border-top: 1px solid var(--ln);
-      }
-      .grow {
-        flex: 1;
-        min-width: 0;
-      }
-      button.row {
-        width: 100%;
-        text-align: left;
-        background: none;
-        border: 0;
-        cursor: pointer;
-      }
-      .tt {
-        font-weight: 600;
-      }
-      .mu {
-        color: var(--mu);
-        font-size: 14px;
-      }
-      .big {
-        font-size: 20px;
-        font-weight: 700;
-        line-height: 1.25;
-        letter-spacing: -0.01em;
-      }
-      .chip {
-        font-size: 12px;
-        font-weight: 700;
-        padding: 3px 9px;
-        border-radius: 99px;
-        margin-left: 6px;
-        vertical-align: 2px;
-        white-space: nowrap;
-      }
-      .chip.ok {
-        background: var(--okb);
-        color: var(--ok);
-      }
-      .chip.wn {
-        background: var(--wnb);
-        color: var(--wn);
-      }
-      .chip.er {
-        background: var(--erb);
-        color: var(--er);
-      }
-      .rg {
-        position: relative;
-        width: 56px;
-        height: 56px;
-        flex: none;
-      }
-      .rg svg {
-        width: 100%;
-        height: 100%;
-        transform: rotate(-90deg);
-      }
-      .rb,
-      .rf {
-        fill: none;
-        stroke-width: 3.4;
-      }
-      .rb {
-        stroke: var(--ln);
-      }
-      .rf {
-        stroke: currentColor;
-        stroke-linecap: round;
-      }
-      .rg b {
-        position: absolute;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        font-size: 13px;
-        color: var(--tx);
-      }
-      .rg.ok {
-        color: var(--ok);
-      }
-      .rg.wn {
-        color: var(--wn);
-      }
-      .rg.er {
-        color: var(--er);
-      }
-      .rg.n {
-        color: var(--mu);
-      }
-      .hero {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        padding: 16px;
-        border-radius: var(--r);
-        margin: 8px 0;
-      }
-      .hero.ok {
-        background: var(--okb);
-        color: var(--ok);
-      }
-      .hero.wn {
-        background: var(--wnb);
-        color: var(--wn);
-      }
-      .hero b {
-        display: block;
-        font-size: 18px;
-        color: var(--tx);
-      }
-      .hero span {
-        font-size: 14px;
-        color: var(--tx);
-        opacity: 0.8;
-      }
-      .hero .ic {
-        width: 28px;
-        height: 28px;
-      }
-      .qa {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-        margin: 12px 0;
-      }
-      .qb {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 6px;
-        padding: 14px 6px;
-        border: 1px solid var(--ln);
-        background: var(--sf);
-        border-radius: var(--r);
-        box-shadow: var(--sh);
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        color: var(--ac);
-      }
-      .qb span {
-        color: var(--tx);
-      }
-      .ib {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
-        background: var(--ac2);
-        color: var(--ac);
-        display: grid;
-        place-items: center;
-        flex: none;
-      }
-      .fl {
-        margin: 0 0 18px;
-      }
-      .lb {
-        font-size: 14px;
-        font-weight: 600;
-        margin-bottom: 8px;
-      }
-      input[type="text"],
-      input[type="number"],
-      input[type="date"],
-      input[type="datetime-local"],
-      input[type="email"],
-      input[type="password"],
-      textarea {
-        width: 100%;
-        min-height: 48px;
-        padding: 12px 14px;
-        border: 1px solid var(--ln);
-        border-radius: 12px;
-        background: var(--bg);
-        font-size: 16px;
-      }
-      .chips {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-      .c2 {
-        position: relative;
-      }
-      .c2 input {
-        position: absolute;
-        opacity: 0;
-        pointer-events: none;
-      }
-      .c2 span {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 48px;
-        padding: 0 8px;
-        border: 1.5px solid var(--ln);
-        border-radius: 12px;
-        font-weight: 600;
-        text-align: center;
-        background: var(--sf);
-      }
-      .c2 input:checked + span {
-        border-color: var(--ac);
-        background: var(--ac2);
-        color: var(--ac);
-      }
-      .c2 input:focus-visible + span {
-        outline: 2px solid var(--ac);
-        outline-offset: 2px;
-      }
-      .stp {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .stp input {
-        text-align: center;
-        flex: 1;
-        min-width: 0;
-      }
-      .stp span {
-        color: var(--mu);
-      }
-      .stp button {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        border: 1px solid var(--ln);
-        background: var(--sf);
-        display: grid;
-        place-items: center;
-        padding: 0;
-        cursor: pointer;
-      }
-      .stp.sm input {
-        width: 64px;
-        flex: none;
-      }
-      .stp.sm button {
-        width: 44px;
-        height: 44px;
-      }
-      .btn {
-        width: 100%;
-        min-height: 52px;
-        border: 0;
-        border-radius: 14px;
-        background: var(--ac);
-        color: var(--onac);
-        font-weight: 700;
-        font-size: 17px;
-        margin-top: 16px;
-        cursor: pointer;
-        transition:
-          transform 0.1s,
-          opacity 0.2s;
-      }
-      .btn:active {
-        transform: scale(0.98);
-      }
-      .btn:disabled {
-        opacity: 0.45;
-      }
-      .btn.ghost {
-        background: none;
-        color: var(--tx);
-        margin-top: 4px;
-      }
-      .btn.sec {
-        background: var(--ac2);
-        color: var(--ac);
-      }
-      .btn.dng {
-        background: var(--er);
-        color: #fff;
-      }
-      details.card > summary {
-        padding: 16px;
-        font-weight: 600;
-        cursor: pointer;
-        list-style: none;
-        display: flex;
-        justify-content: space-between;
-      }
-      summary::-webkit-details-marker {
-        display: none;
-      }
-      details.card > summary::after {
-        content: "›";
-        transform: rotate(90deg);
-        color: var(--mu);
-        font-size: 20px;
-        line-height: 1;
-      }
-      details[open].card > summary::after {
-        transform: rotate(-90deg);
-      }
-      .tm {
-        margin: 0 0 4px;
-      }
-      .tm summary {
-        padding: 0 0 10px;
-        color: var(--ac);
-        font-size: 15px;
-        font-weight: 600;
-        cursor: pointer;
-      }
-      .tm input {
-        margin-bottom: 8px;
-      }
-      .hl {
-        padding: 12px 16px;
-        border-top: 1px solid var(--ln);
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        font-size: 14px;
-      }
-      .th {
-        max-width: 100%;
-        max-height: 180px;
-        border-radius: 12px;
-        display: block;
-        margin: 8px 0;
-      }
-      .hl .th {
-        width: 56px;
-        height: 56px;
-        object-fit: cover;
-        margin: 0;
-      }
-      .photo {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        min-height: 72px;
-        border: 2px dashed var(--ln);
-        border-radius: 14px;
-        color: var(--ac);
-        font-weight: 600;
-        cursor: pointer;
-        margin-bottom: 10px;
-      }
-      .photo input {
-        display: none;
-      }
-      .back {
-        display: inline-flex;
-        align-items: center;
-        color: var(--ac);
-        font-weight: 600;
-        background: none;
-        border: 0;
-        padding: 8px 0;
-        cursor: pointer;
-      }
-      .chk {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-height: 44px;
-      }
-      .chk input {
-        width: 22px;
-        height: 22px;
-        accent-color: var(--ac);
-      }
-      nav {
-        position: fixed;
-        inset: auto 0 0;
-        display: flex;
-        background: color-mix(in srgb, var(--sf) 92%, transparent);
-        backdrop-filter: blur(14px);
-        border-top: 1px solid var(--ln);
-        padding-bottom: env(safe-area-inset-bottom);
-        z-index: 10;
-      }
-      nav a {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-        padding: 9px 0 8px;
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--mu);
-        text-decoration: none;
-        min-height: 56px;
-      }
-      nav a.on {
-        color: var(--ac);
-      }
-      #toast {
-        position: fixed;
-        left: 50%;
-        bottom: calc(76px + env(safe-area-inset-bottom));
-        transform: translateX(-50%);
-        background: var(--tx);
-        color: var(--bg);
-        padding: 11px 18px;
-        border-radius: 99px;
-        z-index: 40;
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        font-weight: 600;
-        box-shadow: 0 8px 24px #0004;
-        max-width: 90vw;
-      }
-      #toast.err {
-        background: var(--er);
-        color: #fff;
-      }
-      #sheet {
-        position: fixed;
-        inset: 0;
-        background: #0008;
-        z-index: 30;
-        display: flex;
-        align-items: flex-end;
-        justify-content: center;
-        animation: fi 0.2s;
-      }
-      .sh {
-        background: var(--sf);
-        width: 100%;
-        max-width: 560px;
-        border-radius: 24px 24px 0 0;
-        padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
-        animation: up 0.25s ease-out;
-      }
-      .grab {
-        width: 40px;
-        height: 4px;
-        border-radius: 2px;
-        background: var(--ln);
-        margin: 0 auto 14px;
-      }
-      .sh h2 {
-        margin: 0 0 8px;
-        font-size: 20px;
-      }
-      .kv {
-        display: flex;
-        justify-content: space-between;
-        gap: 16px;
-        padding: 10px 0;
-        border-top: 1px solid var(--ln);
-      }
-      .kv span {
-        color: var(--mu);
-      }
-      .kv b {
-        text-align: right;
-      }
-      .sk {
-        height: 84px;
-        border-radius: var(--r);
-        margin: 12px 0;
-        background: linear-gradient(90deg, var(--ln), var(--sf), var(--ln));
-        background-size: 200% 100%;
-        animation: sh 1.2s infinite;
-      }
-      #login {
-        max-width: 380px;
-        margin: 0 auto;
-        padding: calc(env(safe-area-inset-top) + 12vh) 24px 24px;
-      }
-      #login h1 {
-        margin: 0 0 20px;
-      }
-      .logo {
-        width: 64px;
-        height: 64px;
-        border-radius: 20px;
-        background: var(--ac2);
-        color: var(--ac);
-        display: grid;
-        place-items: center;
-        margin-bottom: 20px;
-      }
-      .logo .ic {
-        width: 34px;
-        height: 34px;
-      }
-      @keyframes up {
-        from {
-          transform: translateY(100%);
-        }
-      }
-      @keyframes fi {
-        from {
-          opacity: 0;
-        }
-      }
-      @keyframes sh {
-        to {
-          background-position: -200% 0;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        * {
-          animation: none !important;
-          transition: none !important;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div id="toast" role="status" hidden></div>
@@ -890,9 +250,9 @@
         const e = $("#" + id);
         e.value = Math.max(0, +((+e.value || 0) + d).toFixed(2));
       };
-      const timeBox = (id) => {
+      const timeBox = (id, l = "Muuta asetusaikaa") => {
         const n = nowL();
-        return `<details class="tm"><summary>Ajankohta: nyt · muuta</summary><input type="datetime-local" id="${id}" value="${n}" data-d="${n}" aria-label="Ajankohta"></details>`;
+        return `<details class="tm"><summary>${l}</summary><input type="datetime-local" id="${id}" value="${n}" data-d="${n}" aria-label="Ajankohta"></details>`;
       };
       const st = (start, hrs, warn) => {
         const l = new Date(start).getTime() + hrs * 36e5 - Date.now(),
@@ -1013,12 +373,12 @@
                   `<div class="hl">${img(e)}<div><b>${fmt(e.occurred_at)}</b>${e.status == "faulty" ? ' <span class="chip er">Viallinen</span>' : ""}<div class="mu">Sarjanro ${esc(e.serial || "-")} · ${esc(e.site || "-")}${e.note ? " · " + esc(e.note) : ""}</div></div></div>`,
               )
               .join("");
-          return `<div class="card">${f ? `<div class="row"><div class="rg er"><b>!</b></div><div class="grow"><div class="tt">Sensori<span class="chip er">Viallinen</span></div></div></div>` : tRow("Sensori", n?.occurred_at, 360, 24, n?.serial ? "Sarjanro " + esc(n.serial) : "")}</div>${n ? img(n) : ""}
+          return `<div class="card">${f ? `<div class="row"><div class="rg er"><b>!</b></div><div class="grow"><div class="tt">Sensori<span class="chip er">Viallinen</span></div></div></div>` : tRow("Sensori", n?.occurred_at, 360, 24, n?.serial ? "Sarjanro " + esc(n.serial) : "")}</div>
  <h2 class="sec">Uusi sensori</h2><div class="card pad"><div class="lb">Kuva sarjanumerosta (asettimen pohja)</div><label class="photo">${ico("cam")}Ota kuva<input type="file" id="ph" accept="image/*" capture="environment" onchange="prev(this)"></label><img id="pv" class="th" alt="Valittu kuva" hidden>
  <div class="fl"><label class="lb" for="sn">Sarjanumero (voi kirjoittaa käsin)</label><input type="text" id="sn" autocomplete="off"></div>${fl("Asetuspaikka", pick("s3", ARMS, nxt(ARMS, n?.site)))}
- <div class="fl"><label class="lb" for="sm">Huomio</label><input type="text" id="sm"></div><label class="chk"><input type="checkbox" id="pt" checked>Käytettiin tarra (−1 tarra)</label>${timeBox("t3")}
+ <div class="fl"><label class="lb" for="sm">Huomio</label><input type="text" id="sm"></div>${timeBox("t3")}
  <button class="btn" onclick="doSensor()">Sensori asetettu</button></div>
- ${n && !f ? `<details class="card"><summary>Merkitse sensori vialliseksi</summary><div class="pad"><textarea id="fr" rows="3" placeholder="Mikä meni vikaan?" aria-label="Vian kuvaus"></textarea><button class="btn dng" onclick="doFault()">Merkitse viovaksi</button></div></details>` : ""}
+ ${n && !f ? `<details class="card"><summary>Merkitse sensori viovaksi</summary><div class="pad"><textarea id="fr" rows="3" placeholder="Mikä meni vikaan?" aria-label="Vian kuvaus"></textarea><button class="btn dng" onclick="doFault()">Merkitse viovaksi</button></div></details>` : ""}
  <details class="card"><summary>Sensorihistoria</summary>${h || '<div class="hl mu">Ei vielä kirjauksia</div>'}</details>`;
         },
         ins() {
@@ -1027,15 +387,13 @@
           return (
             back() +
             `<div class="card">${tRow("NovoRapid huoneenlämmössä", i?.occurred_at, S.days * 24, 72)}<div class="row"><div class="grow mu">Ampulleja jääkaapissa</div><div class="big">${f?.qty ?? 0}</div></div></div>
- <h2 class="sec">Uusi ampulli</h2><div class="card pad">${timeBox("t4")}<button class="btn" onclick="doWarm()">Otettu huoneenlämpöön</button></div>
+ <h2 class="sec">Uusi ampulli</h2><div class="card pad">${timeBox("t4", "Muuta ajankohtaa")}<button class="btn" onclick="doWarm()">Otettu huoneenlämpöön</button></div>
  <details class="card"><summary>Asetukset</summary><div class="pad">${fl("Käyttöaika huoneenlämmössä", stepper("dy", S.days, 1, "vrk"))}<button class="btn sec" onclick="saveDays()">Tallenna</button></div></details>`
           );
         },
         stock() {
-          const g = S.inv.find((x) => x.item == "glucose_strip");
           return `<div class="card">${S.inv.map((i) => `<div class="row"><div class="grow tt">${i.label}</div>${stepper("q_" + i.item, i.qty, 1, "", "sm")}</div>`).join("")}<div class="pad"><button class="btn" style="margin:0" onclick="saveStock()">Tallenna saldot</button></div></div>
- ${g ? `<h2 class="sec">Glukoosiliuskat</h2><div class="card pad"><div class="big">${g.qty} pakettia</div><button class="btn sec" onclick="packDone()">Paketti loppui (−1 paketti)</button></div>` : ""}
- <h2 class="sec">Hätälääkkeet</h2><div class="card pad">${S.exp.map((e) => `<div class="fl"><label class="lb" for="e_${e.item}">${e.label}: viimeinen käyttöpäivä</label><input type="date" id="e_${e.item}" value="${e.expires || ""}"></div>`).join("")}<button class="btn sec" style="margin-top:0" onclick="saveExp()">Tallenna päiväykset</button></div>
+ <details class="card"><summary>Hätälääkkeet</summary><div class="pad">${S.exp.map((e) => `<div class="fl"><label class="lb" for="e_${e.item}">${e.label}: viimeinen käyttöpäivä</label><input type="date" id="e_${e.item}" value="${e.expires || ""}"></div>`).join("")}<button class="btn sec" style="margin-top:0" onclick="saveExp()">Tallenna päiväykset</button></div></details>
  <details class="card"><summary>Ilmoitusrajat</summary>${S.inv.map((i) => `<div class="row"><div class="grow">${i.label}</div>${stepper("w_" + i.item, i.warn_at, 1, "", "sm")}</div>`).join("")}<div class="pad"><div class="mu">Tallenna muutokset Saldot-napilla.</div></div></details>`;
         },
         more() {
@@ -1058,11 +416,11 @@
         notes() {
           return (
             back() +
-            `<div class="card pad"><textarea id="nb" rows="3" placeholder="Uusi merkintä (esim. käyntiajat)" aria-label="Uusi merkintä"></textarea><button class="btn" onclick="addNote()">Lisää</button></div>` +
+            `<div class="card pad"><textarea id="nb" rows="3" placeholder="Uusi merkintä (esim. käyntiajat)" aria-label="Uusi merkintä"></textarea><details class="tm" style="margin-top:12px"><summary>Lisää muistutus (ilmoitus)</summary><input type="datetime-local" id="nr" aria-label="Muistutuksen ajankohta"><div class="mu">Ilmoitus tulee molempien puhelimiin. Ajoitus on noin tunnin tarkkuudella.</div></details><button class="btn" onclick="addNote()">Lisää</button></div>` +
             S.nt
               .map(
                 (n) =>
-                  `<div class="card pad">${esc(n.body).replace(/\n/g, "<br>")}<div class="mu" style="margin-top:8px">${esc(n.author || "?")} · ${fmt(n.created_at)}</div><button class="btn ghost" style="margin:6px 0 0;min-height:40px" onclick="delNote(${n.id})">Poista</button></div>`,
+                  `<div class="card pad">${esc(n.body).replace(/\n/g, "<br>")}<div class="mu" style="margin-top:8px">${esc(n.author || "?")} · ${fmt(n.created_at)}</div>${n.remind_at ? `<div style="margin-top:8px"><span class="chip ${n.reminded ? "ok" : "wn"}" style="margin:0">${n.reminded ? "Muistutus lähetetty" : "Muistutus"} ${fmt(n.remind_at)}</span></div>` : ""}<button class="btn ghost" style="margin:6px 0 0;min-height:40px" onclick="delNote(${n.id})">Poista</button></div>`,
               )
               .join("")
           );
@@ -1188,8 +546,7 @@
           site = val("s3"),
           f = $("#ph").files[0],
           sn = $("#sn").value.trim() || null,
-          nt = $("#sm").value.trim() || null,
-          pt = $("#pt").checked;
+          nt = $("#sm").value.trim() || null;
         ask(
           "Asetetaanko uusi sensori?",
           [
@@ -1200,7 +557,7 @@
               "Kuva",
               f ? "Mukana ✓" : '<span style="color:var(--er)">Ei kuvaa!</span>',
             ],
-            ["Saldo", "−1 sensori" + (pt ? ", −1 tarra" : "")],
+            ["Saldo", "−1 sensori, −1 tarra"],
           ],
           () =>
             run(async () => {
@@ -1222,7 +579,7 @@
                 photo_path: path,
               });
               await adj("sensor", -1);
-              if (pt) await adj("patch", -1);
+              await adj("patch", -1);
             }, "Sensori kirjattu"),
         );
       };
@@ -1264,12 +621,6 @@
             }, "Kirjattu, ajastin käynnissä"),
         );
       };
-      const packDone = () =>
-        ask(
-          "Liuskapaketti loppui?",
-          [["Saldo", "−1 glukoosiliuskapaketti"]],
-          () => run(() => adj("glucose_strip", -1), "Paketti vähennetty"),
-        );
       const saveDays = () =>
         run(
           () =>
@@ -1316,11 +667,21 @@
           if (rows.length) await q(sb.from("pen_ratios").insert(rows));
         }, "Suhteet päivitetty");
       const addNote = () => {
-        const b = $("#nb").value.trim();
+        const b = $("#nb").value.trim(),
+          r = $("#nr").value;
         if (b)
           run(
-            () => q(sb.from("notes").insert({ body: b, author: who })),
-            "Lisätty",
+            () =>
+              q(
+                sb
+                  .from("notes")
+                  .insert({
+                    body: b,
+                    author: who,
+                    remind_at: r ? new Date(r).toISOString() : null,
+                  }),
+              ),
+            r ? "Lisätty, muistutus ajastettu" : "Lisätty",
           );
       };
       const delNote = (id) =>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """DiaTracker-ilmoitukset: lukee tietokannan ja lähettää viestit ntfy.sh:n kautta."""
 import json, os, sys, urllib.request
-from datetime import datetime, timedelta, date
+from datetime import datetime, timedelta, date, timezone
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
@@ -141,6 +141,16 @@ def main():
             if t is not None:
                 send(f"exp:{e['item']}:{d}:{t}", f"{e['label']} vanhenee pian",
                      f"{e['label']} vanhenee {d.strftime('%d.%m.%Y')} ({days} pv). Hanki uusi.", 3, "warning")
+    # Muistion muistutukset: lähetetään kun aika on tullut, merkitään lähetetyksi
+    now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for n in api("GET", f"notes?select=id,body&reminded=eq.false&remind_at=lte.{now_utc}&order=remind_at"):
+        if quiet():
+            print("Hiljainen aika, muistutus siirretään")
+            break
+        publish("Muistutus", n["body"][:300], 3, "bell")
+        if not DRY:
+            api("PATCH", f"notes?id=eq.{n['id']}", {"reminded": True})
+
 
 if __name__ == "__main__":
     main()
