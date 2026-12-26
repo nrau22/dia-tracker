@@ -420,7 +420,7 @@
    ]),
  )}<div class="mu" id="partn" hidden style="margin:-8px 0 16px">Kanyyli on lähtenyt irti: vaihdetaan vain setti, säiliö pysyy. Ajastin huomioi säiliön iän.</div>
  ${fl("Setin tyyppi", pick("sv", [3, 7], 3, " pv"))}${fl("Vaihtopaikka", pick("s2", SITES, nxt(SITES, s?.site)))}
- <div id="fullf">${P ? fl("Vanhassa säiliössä jäljellä", stepper("ul", "", 1, "yks") + '<div class="mu" id="ud" style="margin-top:6px"></div>') : ""}${fl("Uudessa säiliössä letkun täytön jälkeen", stepper("u2", 40, 5, "yks"))}</div>
+ <div id="fullf">${P ? fl("Vanhassa säiliössä jäljellä", stepper("ul", "", 1, "yks") + '<div class="mu" id="ud" style="margin-top:6px"></div>') : ""}${fl("Uudessa säiliössä letkun täytön jälkeen", stepper("u2", "", 1, "yks"))}</div>
  ${timeBox("t2")}<button class="btn" onclick="doSet()">Vaihda</button></div><details class="card"><summary>Vaihtohistoria</summary>${h || '<div class="hl mu">Ei vielä kirjauksia</div>'}</details>`;
         },
         sensor() {
@@ -629,6 +629,11 @@
         if (P && left == null)
           return toast(
             "Syötä vanhan säiliön jäljellä oleva määrä (0, jos tyhjä)",
+            1,
+          );
+        if ($("#u2").value === "")
+          return toast(
+            "Syötä uuden säiliön insuliinimäärä letkun täytön jälkeen",
             1,
           );
         const rows = [
