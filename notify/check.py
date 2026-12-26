@@ -71,10 +71,10 @@ def tightest(left, limits):
     return min(inside) if inside else None
 
 
-def timer(prefix, label, ev, hours, pre_limits, late_step=None, expire=False):
+def timer(prefix, label, ev, hours, pre_limits, late_step=None, expire=False, end=None):
     """pre_limits: tuntirajat ennen umpeutumista. late_step: myöhässä-muistutuksen väli tunteina (None = vain kerran).
     expire=True: kyse on vanhenemisesta (insuliini), ei vaihtamisesta."""
-    end = parse(ev["occurred_at"]) + hours * HOUR
+    end = end or parse(ev["occurred_at"]) + hours * HOUR
     left = (end - datetime.now(end.tzinfo)).total_seconds() / 3600
     base = f"{prefix}:{ev['id']}"
     if left <= 0:
@@ -110,7 +110,13 @@ def main():
 
     s = last("set")
     if s:
-        timer("set", f"Setti ({s.get('variant') or '7'} pv)", s, 72 if s.get("variant") == "3" else 168, [12, 6], 6)
+        hrs = lambda e: 72 if e.get("variant") == "3" else 168
+        full = s
+        if s.get("partial"):  # vain setti vaihdettu: säiliön ikä rajoittaa
+            r = api("GET", f"events?kind=eq.set&partial=eq.false&occurred_at=lte.{quote(s['occurred_at'], safe='')}&order=occurred_at.desc&limit=1")
+            full = r[0] if r else s
+        end = min(parse(s["occurred_at"]) + hrs(s) * HOUR, parse(full["occurred_at"]) + hrs(full) * HOUR)
+        timer("set", f"Setti ({s.get('variant') or '7'} pv)", s, hrs(s), [12, 6], 6, end=end)
     n = last("sensor")
     if n and n.get("status") != "faulty":
         timer("sensor", "Sensori", n, 360, [24], 12)
@@ -121,6 +127,8 @@ def main():
         timer("ins", "NovoRapid (huoneenlämmössä)", i, days * 24, [72], expire=True)
 
     for it in api("GET", "inventory?select=*"):
+        if it["item"] == "cannula":
+            continue
         k = f"stock:{it['item']}:low"
         if it["qty"] <= it["warn_at"]:
             send(k, "Tarvike loppumassa", f"{it['label']}: {it['qty']} jäljellä (raja {it['warn_at']}). Tilaa lisää.", 3, "package")

@@ -242,13 +242,16 @@
       /* ---- komponentit ---- */
       const fl = (l, h) =>
         `<div class="fl" role="group" aria-label="${l}"><div class="lb">${l}</div>${h}</div>`;
-      const pick = (n, a, sel, suf = "") =>
-        `<div class="chips">${a.map((v) => `<label class="c2"><input type="radio" name="${n}" value="${v}" ${String(v) == String(sel ?? a[0]) ? "checked" : ""}><span>${v}${suf}</span></label>`).join("")}</div>`;
+      const pick = (n, a, sel, suf = "") => {
+        const p = a.map((x) => (Array.isArray(x) ? x : [x, x + suf]));
+        return `<div class="chips">${p.map(([v, l]) => `<label class="c2"><input type="radio" name="${n}" value="${v}" ${String(v) == String(sel ?? p[0][0]) ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>`;
+      };
       const stepper = (id, v, step, unit = "", cls = "") =>
         `<div class="stp ${cls}"><button type="button" aria-label="Vähennä" onclick="stp('${id}',-${step})">${ico("minus")}</button><input id="${id}" type="number" inputmode="decimal" step="any" value="${v}">${unit ? `<span>${unit}</span>` : ""}<button type="button" aria-label="Lisää" onclick="stp('${id}',${step})">${ico("plus")}</button></div>`;
       const stp = (id, d) => {
         const e = $("#" + id);
         e.value = Math.max(0, +((+e.value || 0) + d).toFixed(2));
+        e.dispatchEvent(new Event("input", { bubbles: true }));
       };
       const timeBox = (id, l = "Muuta asetusaikaa") => {
         const n = nowL();
@@ -279,15 +282,46 @@
  <div class="grow"><div class="tt">${t}<span class="chip ${s.k}">${CH[s.k]}</span></div><div class="big">${late ? "Myöhässä " + dur(-s.l) : dur(s.l) + " jäljellä"}</div><div class="mu">Asetettu ${fmt(start)}${meta ? " · " + meta : ""}</div></div></div>`;
       }
       const sv = (s) => s?.variant || "7",
-        setH = (s) => (sv(s) == "3" ? 72 : 168),
-        setRow = (s) =>
-          tRow(
-            `Setti (${sv(s)} pv)`,
-            s?.occurred_at,
-            setH(s),
-            12,
+        setH = (s) => (sv(s) == "3" ? 72 : 168);
+      const fullOf = (s) =>
+        !s
+          ? s
+          : s.partial
+            ? S.ev.find(
+                (e) =>
+                  e.kind == "set" &&
+                  !e.partial &&
+                  new Date(e.occurred_at) <= new Date(s.occurred_at),
+              ) || s
+            : s;
+      const setLim = (s) => {
+        if (!s) return {};
+        const f = fullOf(s),
+          es = +new Date(s.occurred_at) + setH(s) * 36e5,
+          ef = +new Date(f.occurred_at) + setH(f) * 36e5,
+          b = ef < es ? f : s;
+        return { start: b.occurred_at, hrs: setH(b), f };
+      };
+      const setSt = (s) => {
+        const L = setLim(s);
+        return st(L.start, L.hrs, 12);
+      };
+      const setRow = (s) => {
+        const L = setLim(s);
+        return tRow(
+          `Setti (${sv(s)} pv)`,
+          L.start,
+          L.hrs || setH(s),
+          12,
+          [
             esc(s?.site || ""),
-          );
+            L.f?.units != null ? `säiliössä alussa ${L.f.units} yks` : "",
+            s?.partial ? "vain setti vaihdettu" : "",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        );
+      };
       const img = (e) =>
         e.photo_path && S.url[e.photo_path]
           ? `<a href="${S.url[e.photo_path]}" target="_blank" rel="noopener"><img class="th" alt="Sensorin sarjanumero" src="${S.url[e.photo_path]}"></a>`
@@ -304,7 +338,7 @@
             att = [],
             faulty = n?.status == "faulty";
           [
-            [s && st(s.occurred_at, setH(s), 12), "Setti"],
+            [s && setSt(s), "Setti"],
             [n && !faulty && st(n.occurred_at, 360, 24), "Sensori"],
             [i && st(i.occurred_at, S.days * 24, 72), "NovoRapid"],
           ].forEach(
@@ -350,17 +384,44 @@
         },
         pump() {
           const s = last("set"),
-            h = S.ev
-              .filter((e) => e.kind == "set")
-              .slice(0, 20)
-              .map(
-                (e) =>
-                  `<div class="hl"><div><b>Setti ${sv(e)} pv</b> · ${fmt(e.occurred_at)}<div class="mu">${esc(e.site || "-")}${e.units != null ? " · " + e.units + " yks" : ""} · ${esc(e.who || "?")}</div></div></div>`,
-              )
-              .join("");
+            P = fullOf(s),
+            sets = S.ev.filter((e) => e.kind == "set"),
+            fulls = sets.filter((e) => !e.partial);
+          const info = (e) => {
+            if (e.partial) return "vain setti (kanyyli irti)";
+            const nx = fulls[fulls.indexOf(e) - 1],
+              p = [];
+            if (e.units != null) p.push("alussa " + e.units + " yks");
+            if (nx) {
+              p.push(
+                "kesti " +
+                  dur(new Date(nx.occurred_at) - new Date(e.occurred_at)),
+              );
+              if (nx.prev_left != null && e.units != null)
+                p.push(
+                  "käytetty " + +(e.units - nx.prev_left).toFixed(1) + " yks",
+                );
+            } else p.push("käytössä");
+            return p.join(" · ");
+          };
+          const h = sets
+            .slice(0, 20)
+            .map(
+              (e) =>
+                `<div class="hl"><div><b>Setti ${sv(e)} pv</b> · ${fmt(e.occurred_at)}<div class="mu">${esc(e.site || "-")} · ${info(e)} · ${esc(e.who || "?")}</div></div></div>`,
+            )
+            .join("");
           return `<div class="card">${setRow(s)}</div><h2 class="sec">Setin vaihto</h2><div class="card pad">
- ${fl("Setin tyyppi", pick("sv", [3, 7], 3, " pv"))}${fl("Vaihtopaikka", pick("s2", SITES, nxt(SITES, s?.site)))}${fl("Insuliinia säiliössä letkun täytön jälkeen", stepper("u2", 40, 5, "yks"))}${timeBox("t2")}
- <button class="btn" onclick="doSet()">Vaihda setti</button></div><details class="card"><summary>Vaihtohistoria</summary>${h || '<div class="hl mu">Ei vielä kirjauksia</div>'}</details>`;
+ ${fl(
+   "Mitä vaihdetaan?",
+   pick("sm", [
+     ["full", "Koko setti"],
+     ["part", "Vain setti"],
+   ]),
+ )}<div class="mu" id="partn" hidden style="margin:-8px 0 16px">Kanyyli on lähtenyt irti: vaihdetaan vain setti, säiliö pysyy. Ajastin huomioi säiliön iän.</div>
+ ${fl("Setin tyyppi", pick("sv", [3, 7], 3, " pv"))}${fl("Vaihtopaikka", pick("s2", SITES, nxt(SITES, s?.site)))}
+ <div id="fullf">${P ? fl("Vanhassa säiliössä jäljellä", stepper("ul", "", 1, "yks") + '<div class="mu" id="ud" style="margin-top:6px"></div>') : ""}${fl("Uudessa säiliössä letkun täytön jälkeen", stepper("u2", 40, 5, "yks"))}</div>
+ ${timeBox("t2")}<button class="btn" onclick="doSet()">Vaihda</button></div><details class="card"><summary>Vaihtohistoria</summary>${h || '<div class="hl mu">Ei vielä kirjauksia</div>'}</details>`;
         },
         sensor() {
           const n = last("sensor"),
@@ -378,7 +439,7 @@
  <div class="fl"><label class="lb" for="sn">Sarjanumero (voi kirjoittaa käsin)</label><input type="text" id="sn" autocomplete="off"></div>${fl("Asetuspaikka", pick("s3", ARMS, nxt(ARMS, n?.site)))}
  <div class="fl"><label class="lb" for="sm">Huomio</label><input type="text" id="sm"></div>${timeBox("t3")}
  <button class="btn" onclick="doSensor()">Sensori asetettu</button></div>
- ${n && !f ? `<details class="card"><summary>Merkitse sensori vialliseksi</summary><div class="pad"><textarea id="fr" rows="3" placeholder="Mikä meni vikaan?" aria-label="Vian kuvaus"></textarea><button class="btn dng" onclick="doFault()">Merkitse vialliseksi</button></div></details>` : ""}
+ ${n && !f ? `<details class="card"><summary>Merkitse sensori viovaksi</summary><div class="pad"><textarea id="fr" rows="3" placeholder="Mikä meni vikaan?" aria-label="Vian kuvaus"></textarea><button class="btn dng" onclick="doFault()">Merkitse viovaksi</button></div></details>` : ""}
  <details class="card"><summary>Sensorihistoria</summary>${h || '<div class="hl mu">Ei vielä kirjauksia</div>'}</details>`;
         },
         ins() {
@@ -497,6 +558,7 @@
         if (e) return toast("Virhe: " + e.error.message, 1);
         [S.inv, S.exp, , S.ev, S.pr, S.nt] = r.map((x) => x.data);
         S.days = +(r[2].data.find((x) => x.key == "insulin_days")?.value || 28);
+        S.inv = S.inv.filter((i) => i.item != "cannula");
         const miss = [
           ...new Set(
             S.ev
@@ -541,27 +603,81 @@
         } else p.hidden = true;
       };
       const doSet = () => {
-        const v = val("sv"),
+        const part = val("sm") == "part",
+          v = val("sv"),
           t = getT("t2"),
           site = val("s2"),
-          u = num("u2");
-        ask(
-          "Vaihdetaanko setti?",
-          [
-            ["Setti", v + " pv"],
-            ["Paikka", site],
-            ["Säiliössä", u + " yks"],
-            ["Aika", fmt(t)],
-            ["Saldo", `−1 setti, −1 säiliö (${v} pv)`],
-          ],
-          () =>
-            run(async () => {
-              await ev("set", t, { site, units: u, variant: v });
-              await adj("set" + v, -1);
-              await adj("reservoir" + v, -1);
-            }, "Setti kirjattu"),
+          P = fullOf(last("set"));
+        if (part)
+          return ask(
+            "Vaihdetaanko vain setti?",
+            [
+              ["Setti", v + " pv, säiliö pysyy"],
+              ["Paikka", site],
+              ["Aika", fmt(t)],
+              ["Saldo", "−1 setti (" + v + " pv)"],
+            ],
+            () =>
+              run(async () => {
+                await ev("set", t, { site, variant: v, partial: true });
+                await adj("set" + v, -1);
+              }, "Setti kirjattu"),
+          );
+        const u = num("u2"),
+          L = $("#ul"),
+          left = L && L.value !== "" ? +L.value : null;
+        if (P && left == null)
+          return toast(
+            "Syötä vanhan säiliön jäljellä oleva määrä (0, jos tyhjä)",
+            1,
+          );
+        const rows = [
+          ["Setti", v + " pv"],
+          ["Paikka", site],
+          ["Uudessa säiliössä", u + " yks"],
+        ];
+        if (P && P.units != null) {
+          const used = +(P.units - left).toFixed(1);
+          rows.push([
+            "Edellinen säiliö",
+            `${dur(Math.max(0, t - new Date(P.occurred_at)))} · ${used < 0 ? '<span style="color:var(--er)">tarkista luvut</span>' : "käytetty " + used + " yks"}`,
+          ]);
+        }
+        rows.push(["Aika", fmt(t)], ["Saldo", `−1 setti, −1 säiliö (${v} pv)`]);
+        ask("Vaihdetaanko koko setti?", rows, () =>
+          run(async () => {
+            await ev("set", t, { site, units: u, variant: v, prev_left: left });
+            await adj("set" + v, -1);
+            await adj("reservoir" + v, -1);
+          }, "Setti kirjattu"),
         );
       };
+      const upd = () => {
+        const P = fullOf(last("set")),
+          e = $("#ud"),
+          v = $("#ul")?.value;
+        if (!e) return;
+        if (!P || P.units == null || v === "" || v == null) {
+          e.textContent = "";
+          return;
+        }
+        const u = +(P.units - v).toFixed(1);
+        e.innerHTML =
+          u < 0
+            ? `<span style="color:var(--er)">Tarkista: jäljellä enemmän kuin alussa (${P.units} yks)</span>`
+            : `Edellinen säiliö: ${dur(Date.now() - new Date(P.occurred_at))} käytössä, käytetty ${u} yks`;
+      };
+      const modeUI = () => {
+        const p = val("sm") == "part";
+        $("#fullf").hidden = p;
+        $("#partn").hidden = !p;
+      };
+      document.addEventListener("change", (e) => {
+        if (e.target.name == "sm") modeUI();
+      });
+      document.addEventListener("input", (e) => {
+        if (e.target.id == "ul") upd();
+      });
       const doSensor = () => {
         const t = getT("t3"),
           site = val("s3"),
@@ -607,7 +723,7 @@
       const doFault = () => {
         const r = $("#fr").value.trim();
         ask(
-          "Merkitäänkö sensori vialliseksi?",
+          "Merkitäänkö sensori viovaksi?",
           [["Syy", esc(r) || "Ei kirjattu"]],
           () =>
             run(async () => {
@@ -621,8 +737,8 @@
                   })
                   .eq("id", n.id),
               );
-            }, "Merkitty vialliseksi"),
-          "Merkitse vialliseksi",
+            }, "Merkitty viovaksi"),
+          "Merkitse viovaksi",
           1,
         );
       };
